@@ -1,84 +1,64 @@
-<div class="home-container">
-  <h1>Bienvenido al Sistema de Gestión de Asistencia</h1>
-  <p style="font-weight: 500">
-    Gestiona la información de los estudiantes, su acceso y registros de manera
-    eficiente.
-  </p>
-
-  <div class="cards-container">
-    <!-- Tarjeta de Estudiantes -->
-    <mat-card class="home-card">
-      <mat-card-header>
-        <div></div>
-        <mat-card-title class="home-card-tittle"
-          >Consultar Estudiantes</mat-card-title
-        >
-      </mat-card-header>
-      <mat-card-content>
-        <p>Consulta la información de los estudiantes registrados.</p>
-      </mat-card-content>
-      <mat-card-actions>
-        <button
-          mat-raised-button
-          class="mat-mdc-card-home-actions-button"
-          [routerLink]="['/students']"
-        >
-          Estudiantes
-        </button>
-      </mat-card-actions>
-    </mat-card>
-
-    <!-- Tarjeta de Acceso -->
-    <mat-card class="home-card home-card-darker">
-      <mat-card-header>
-        <mat-card-title class="home-card-tittle"
-          >Control de Acceso</mat-card-title
-        >
-      </mat-card-header>
-      <mat-card-content>
+<main class="page">
+  <div class="page-inner">
+    <header class="page-head">
+      <div>
+        <h1>Bienvenido, Ignacio</h1>
         <p>
-          Gestiona el acceso de los estudiantes mediante reconocimiento de
-          huella digital.
+          Gestiona el registro y el acceso de los estudiantes mediante
+          identificación biométrica.
         </p>
-      </mat-card-content>
-      <mat-card-actions>
-        <button
-          mat-raised-button
-          class="mat-mdc-card-home-actions-button mat-mdc-card-home-actions-button-darker"
-          [routerLink]="['/access']"
-        >
-          Acceso
-        </button>
-      </mat-card-actions>
-    </mat-card>
+      </div>
+    </header>
 
-    <!-- Tarjeta de Registro -->
-    <mat-card class="home-card">
-      <mat-card-header>
-        <mat-card-title class="home-card-tittle"
-          >Registrar Estudiantes</mat-card-title
-        >
-      </mat-card-header>
-      <mat-card-content>
-        <p>Registra nuevos estudiantes en el sistema.</p>
-      </mat-card-content>
-      <mat-card-actions>
-        <button
-          mat-raised-button
-          class="mat-mdc-card-home-actions-button"
-          [routerLink]="['/registry']"
-        >
-          Registro
-        </button>
-      </mat-card-actions>
-    </mat-card>
-  </div>
+    <section class="stats" aria-label="Indicadores del día">
+      <article class="stat">
+        <div class="label">Asistencia de hoy</div>
+        <div class="value">
+          {{ attendance.present | number : "1.0-0" }}
+          <small>de {{ attendance.total | number : "1.0-0" }}</small>
+        </div>
+        <div class="delta up">
+          +74% asistieron · {{ attendance.absent | number : "1.0-0" }} ausentes
+        </div>
+      </article>
 
-  <!-- Estadísticas -->
-  <div class="stats-container">
-    <h2>Estadísticas</h2>
-    <p>Estudiantes registrados: 150</p>
-    <p>Accesos hoy: 25</p>
-    <p>Nuevos registros esta semana: 10</p>
+      <article class="stat">
+        <div class="label">Accesos hoy</div>
+        <div class="value">{{ accessesToday | number : "1.0-0" }}</div>
+        <div class="delta">— módulo en desarrollo</div>
+      </article>
+    </section>
+
+    <section class="home-grid" aria-label="Módulos principales">
+      <a class="home-card" routerLink="/registry">
+        <span class="icon"><app-icon name="user-plus"></app-icon></span>
+        <div>
+          <h2>Registrar estudiante</h2>
+          <p>Inicia el onboarding con datos básicos y captura biométrica.</p>
+        </div>
+        <span class="row">
+          Iniciar registro
+          <app-icon name="arrow-right"></app-icon>
+        </span>
+      </a>
+
+      <article class="home-card" data-disabled="true" aria-disabled="true">
+        <span class="icon"><app-icon name="scan"></app-icon></span>
+        <div>
+          <h2>Control de acceso</h2>
+          <p>Valida entradas y salidas con identificación biométrica.</p>
+        </div>
+        <span class="row">Disponible próximamente</span>
+      </article>
+
+      <article class="home-card" data-disabled="true" aria-disabled="true">
+        <span class="icon"><app-icon name="users"></app-icon></span>
+        <div>
+          <h2>Consultar estudiantes</h2>
+          <p>Busca y revisa perfiles registrados en la institución.</p>
+        </div>
+        <span class="row">Disponible próximamente</span>
+      </article>
+    </section>
   </div>
-</div>
+</main>
