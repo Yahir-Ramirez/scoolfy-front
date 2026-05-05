@@ -40,3 +40,11 @@ testem.log
 # System files
 .DS_Store
 Thumbs.db
+
+# Ruflo / Claude Flow
+.claude-flow/
+.swarm/
+ruvector.db
+
+# Claude Code
+.claude/
