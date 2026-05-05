@@ -4,7 +4,8 @@ export interface RegistryStudentRequest {
   firstLastName: string;
   secondLastName?: string;
   idStudent: string;
-  grade?: string | null;
-  group?: string | null;
-  email?: string | null;
+  grade: string;
+  group: string;
+  email: string;
+  phone: string;
 }
