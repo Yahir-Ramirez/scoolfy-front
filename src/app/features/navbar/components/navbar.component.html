@@ -1,17 +1,22 @@
-<mat-toolbar color="primary">
-  <img src="../../../../assets/Logo.jpg" alt="Scoolfy Logo" />
-  <span class="spacer"></span>
-  <div class="home-flex-container">
-    <div class="home-button-container">
-      <button
-        mat-raised-button
-        [routerLink]="['']"
-        *ngIf="this.showBackButton"
-        aria-label="Boton para regresar al menú principal"
-        class="home-button"
-      >
-        <mat-icon class="home-icon">home</mat-icon>
-      </button>
-    </div>
+<header class="header">
+  <a class="brand" routerLink="/" aria-label="Ir al inicio">
+    <span class="brand-mark">S</span>
+    <span>Scoolfy</span>
+  </a>
+
+  <nav class="nav" aria-label="Navegación principal">
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Inicio</a>
+    <a aria-disabled="true" tabindex="-1">Acceso</a>
+    <a aria-disabled="true" tabindex="-1">Estudiantes</a>
+  </nav>
+
+  <div class="spacer"></div>
+
+  <div class="user-chip" aria-label="Usuario actual">
+    <span class="avatar">IB</span>
+    <span class="user-text">
+      <span class="name">Ignacio Bolardo</span>
+      <span class="role">Portero <span class="sep">·</span> Sede Norte</span>
+    </span>
   </div>
-</mat-toolbar>
+</header>
