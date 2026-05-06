@@ -91,6 +91,38 @@ export class FingerPrintService {
     return this.samplesObservable.asObservable();
   }
 
+  capturarPase(): Observable<string> {
+    return new Observable<string>((subscriber) => {
+      const cleanup = () => {
+        this.reader.off('SamplesAcquired', onSampleAcquired);
+        this.reader.off('ErrorOccurred', onErrorOccurred);
+      };
+
+      const onSampleAcquired = (event: any) => {
+        subscriber.next(Base64.fromBase64Url(event.samples[0]));
+        subscriber.complete();
+        cleanup();
+      };
+
+      const onErrorOccurred = (event: any) => {
+        subscriber.error(event);
+        cleanup();
+      };
+
+      this.reader.on('SamplesAcquired', onSampleAcquired);
+      this.reader.on('ErrorOccurred', onErrorOccurred);
+      this.reader.startAcquisition(SampleFormat.PngImage).catch((error) => {
+        subscriber.error(error);
+        cleanup();
+      });
+
+      return () => {
+        this.reader.stopAcquisition();
+        cleanup();
+      };
+    });
+  }
+
   leerHuellaDestroy() {
     this.destroyReader();
   }
