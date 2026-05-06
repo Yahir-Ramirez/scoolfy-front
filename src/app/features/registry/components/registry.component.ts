@@ -168,7 +168,7 @@ export class RegistryComponent implements OnInit, OnDestroy {
       passes: this.fb.nonNullable.control(0),
       captured: this.fb.nonNullable.control(false),
       loading: this.fb.nonNullable.control(false),
-      data: this.fb.control<string | null>(null),
+      data: this.fb.nonNullable.control<string[]>([]),
     });
   }
 
@@ -202,7 +202,7 @@ export class RegistryComponent implements OnInit, OnDestroy {
       passes: 0,
       captured: false,
       loading: false,
-      data: null,
+      data: [],
     });
     this.errorKind = null;
   }
@@ -226,7 +226,8 @@ export class RegistryComponent implements OnInit, OnDestroy {
     if (
       group.get('loading')?.value ||
       group.get('captured')?.value ||
-      !group.get('finger')?.value
+      !group.get('finger')?.value ||
+      this.deviceStatus !== 'connected'
     ) {
       return;
     }
@@ -234,19 +235,18 @@ export class RegistryComponent implements OnInit, OnDestroy {
     this.errorKind = null;
     group.patchValue({ loading: true });
 
-    setTimeout(() => {
-      const nextPass = Math.min(Number(group.get('passes')?.value ?? 0) + 1, 2);
-      const captured = nextPass === 2;
-
-      group.patchValue({
-        passes: nextPass,
-        captured,
-        loading: false,
-        data: captured
-          ? `huella-${String(group.get('finger')?.value)}-${Date.now()}`
-          : group.get('data')?.value,
-      });
-    }, 1600);
+    this.fingerPrintService.capturarPase().subscribe({
+      next: (sample) => {
+        const data = [...((group.get('data')?.value as string[]) ?? []), sample];
+        const passes = data.length;
+        const captured = passes === 2;
+        group.patchValue({ passes, captured, loading: false, data });
+      },
+      error: () => {
+        group.patchValue({ loading: false });
+        this.triggerError('unexpected');
+      },
+    });
   }
 
   triggerError(kind: 'logic' | 'unexpected'): void {
@@ -343,7 +343,12 @@ export class RegistryComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const payload = this.userBasicDataForm.getRawValue();
+    const basic = this.userBasicDataForm.getRawValue();
+    const fingerprintsPayload = this.fingerprints.controls.map((group) => ({
+      finger: String(group.get('finger')!.value),
+      samples: (group.get('data')!.value as string[]) ?? [],
+    }));
+    const payload = { ...basic, fingerprints: fingerprintsPayload };
 
     this.registryApiService.create(payload).subscribe({
       next: (response: RegisteredStudentResponse) => {
