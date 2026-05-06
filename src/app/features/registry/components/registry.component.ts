@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import {
   AbstractControl,
   FormArray,
@@ -10,6 +10,11 @@ import {
   Validators,
 } from '@angular/forms';
 import { Router } from '@angular/router';
+import { Subject, takeUntil } from 'rxjs';
+import {
+  DeviceStatus,
+  FingerPrintService,
+} from 'src/app/services/finger-print.service';
 import { ToastService } from 'src/app/services/toast.service';
 import { FormErrorCodes } from 'src/app/shared/constant/FormErrorCodes';
 import { FormErrorMessages } from 'src/app/shared/constant/FormErrorMessages';
@@ -44,7 +49,7 @@ export const FINGERS: ReadonlyArray<{
   templateUrl: './registry.component.html',
   styleUrls: ['./registry.component.css'],
 })
-export class RegistryComponent implements OnInit {
+export class RegistryComponent implements OnInit, OnDestroy {
   userBasicDataForm!: FormGroup<RegistryStudentForm>;
   userFingerprintsForm!: FormGroup;
 
@@ -60,17 +65,28 @@ export class RegistryComponent implements OnInit {
   wizardState: WizardState = 'form';
   internalId = this.generateInternalId();
   submitted = false;
+  deviceStatus: DeviceStatus = 'initializing';
+  private destroy$ = new Subject<void>();
 
   constructor(
     private fb: FormBuilder,
     private router: Router,
     private toast: ToastService,
-    private registryApiService: RegistryApiService
+    private registryApiService: RegistryApiService,
+    private fingerPrintService: FingerPrintService
   ) {}
 
   ngOnInit(): void {
     this.userBasicDataForm = this.buildBasicDataForm();
     this.userFingerprintsForm = this.buildFingerprintsForm();
+    this.fingerPrintService.deviceStatus$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((status) => (this.deviceStatus = status));
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   get basicControls(): RegistryStudentForm {
@@ -232,6 +248,22 @@ export class RegistryComponent implements OnInit {
 
   triggerError(kind: 'logic' | 'unexpected'): void {
     this.errorKind = kind;
+  }
+
+  canCapture(): boolean {
+    return this.deviceStatus === 'connected';
+  }
+
+  deviceStatusLabel(status: DeviceStatus): string {
+    const labels: Record<DeviceStatus, string> = {
+      initializing: 'Detectando lector...',
+      connected: 'Lector listo',
+      disconnected: 'Conecta el lector USB para continuar',
+      unavailable: 'Agente del lector no detectado',
+      error: 'Error en el lector. Reintenta.',
+    };
+
+    return labels[status];
   }
 
   retryFromError(): void {
