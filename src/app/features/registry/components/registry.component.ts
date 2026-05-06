@@ -88,6 +88,7 @@ export class RegistryComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.fingerPrintService.leerHuellaDestroy();
     this.destroy$.next();
     this.destroy$.complete();
   }
@@ -278,11 +279,13 @@ export class RegistryComponent implements OnInit, OnDestroy {
   }
 
   confirmCancelRegistration(): void {
+    this.fingerPrintService.leerHuellaDestroy();
     this.showCancelModal = false;
     this.router.navigate(['/']);
   }
 
   startAnother(): void {
+    this.fingerPrintService.leerHuellaDestroy();
     this.userBasicDataForm = this.buildBasicDataForm();
     this.userFingerprintsForm = this.buildFingerprintsForm();
     this.currentStep = 1;
