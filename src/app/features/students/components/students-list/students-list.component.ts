@@ -41,7 +41,7 @@ export class StudentsListComponent implements OnInit {
         this.filteredStudents = data;
       },
       error: () => {
-        console.error('Error loading students');
+        console.error('Erro cargando los estudiantes');
       },
     });
   }
@@ -57,7 +57,7 @@ export class StudentsListComponent implements OnInit {
         s.idStudent.toLowerCase().includes(filter) ||
         (s.email ?? '').toLowerCase().includes(filter) ||
         `${s.grade}`.includes(filter) ||
-        `${s.group}`.includes(filter)
+        `${s.group}`.includes(filter),
     );
   }
 }
