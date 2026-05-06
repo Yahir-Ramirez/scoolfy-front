@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { BehaviorSubject } from 'rxjs';
 import { Observable } from 'rxjs/internal/Observable';
 import { Base64 } from '@digitalpersona/core';
 
@@ -10,6 +11,13 @@ import {
 import Swal from 'sweetalert2';
 import { Subject } from 'rxjs';
 
+export type DeviceStatus =
+  | 'initializing'
+  | 'unavailable'
+  | 'connected'
+  | 'disconnected'
+  | 'error';
+
 @Injectable({
   providedIn: 'root',
 })
@@ -19,9 +27,27 @@ export class FingerPrintService {
   reader: FingerprintReader = new FingerprintReader();
   sampleObservable = new Subject<any>();
   samplesObservable = new Subject<any>();
+  private statusSubject = new BehaviorSubject<DeviceStatus>('initializing');
+  readonly deviceStatus$ = this.statusSubject.asObservable();
 
+  constructor() {
+    this.reader.on('DeviceConnected', () => this.statusSubject.next('connected'));
+    this.reader.on('DeviceDisconnected', () => this.statusSubject.next('disconnected'));
+    this.reader.on('ErrorOccurred', () => this.statusSubject.next('error'));
 
-  constructor() { }
+    this.reader
+      .enumerateDevices()
+      .then((list) => {
+        this.statusSubject.next(list.length > 0 ? 'connected' : 'disconnected');
+      })
+      .catch(() => this.statusSubject.next('unavailable'));
+
+    setTimeout(() => {
+      if (this.statusSubject.value === 'initializing') {
+        this.statusSubject.next('unavailable');
+      }
+    }, 5000);
+  }
 
   private onDeviceConnected = (event: any) => {
     console.log(event);
