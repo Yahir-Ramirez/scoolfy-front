@@ -1,20 +1,13 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MatCardModule } from '@angular/material/card';
 import { RouterModule } from '@angular/router';
-import { MatButtonModule } from '@angular/material/button';
 import { HomeRoutingModule } from './home-routing.module';
 import { HomeComponent } from './components/home.component';
+import { IconComponent } from 'src/app/shared/components/icon/icon.component';
 
 @NgModule({
   declarations: [HomeComponent],
-  imports: [
-    CommonModule,
-    HomeRoutingModule,
-    MatCardModule,
-    RouterModule,
-    MatButtonModule,
-  ],
+  imports: [CommonModule, HomeRoutingModule, RouterModule, IconComponent],
   providers: [],
 })
 export class HomeModule {}

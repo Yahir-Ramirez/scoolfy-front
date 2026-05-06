@@ -1,55 +1,87 @@
-.home-container {
-  padding: 20px;
-  text-align: center;
-}
-
-.cards-container {
-  display: flex;
-  justify-content: space-around;
-  margin-top: 5%;
-}
-
-.mat-mdc-card-home-header {
-  justify-content: center;
-}
-
-.mat-mdc-card-home-actions {
-  justify-content: center;
-}
-
-.mat-mdc-card-home-actions-button {
-  font-weight: bold;
-  border-radius: 22px;
-  width: 14em;
-  height: 4em;
-  color: black !important;
-  background-color: #46d48d; /* Color de fondo */
-  transition: background-color 0.3s ease; /* Transición suave */
-}
-
-.mat-mdc-card-content {
-  width: 65%;
+.home-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
 }
 
 .home-card {
-  width: 30%;
-  height: 20em;
-  justify-content: space-around;
+  display: flex;
+  min-height: 236px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+}
+
+.home-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+.home-card[data-disabled="true"] {
+  opacity: 0.62;
+}
+
+.home-card[data-disabled="true"]:hover {
+  border-color: var(--border);
+  box-shadow: var(--shadow-sm);
+  transform: none;
+}
+
+.icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.home-card[data-disabled="true"] .icon {
+  background: var(--surface-3);
+  color: var(--text-3);
+}
+
+h2 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+p {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.row {
+  display: flex;
   align-items: center;
-  background-color: #04753c;
-  color: white;
-  /* box-shadow: 6px 6px 11px rgba(0, 0, 0, 0.6); */
+  gap: 6px;
+  margin-top: auto;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 500;
 }
 
-.home-card-darker {
-  background-color: #094f2c;
+.home-card[data-disabled="true"] .row {
+  color: var(--text-3);
 }
 
-.home-card-tittle {
-  font-weight: bold;
-  font-size: 1.6em;
-}
-
-.stats-container {
-  margin-top: 40px;
+@media (max-width: 920px) {
+  .home-grid {
+    grid-template-columns: 1fr;
+  }
 }

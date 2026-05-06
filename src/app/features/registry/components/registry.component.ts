@@ -1,25 +1,43 @@
-import { Location } from '@angular/common';
+import { Component, OnInit } from '@angular/core';
 import {
-  Component,
-  EventEmitter,
-  OnDestroy,
-  OnInit,
-  Output,
-} from '@angular/core';
-import {
+  AbstractControl,
   FormArray,
   FormBuilder,
   FormControl,
   FormGroup,
+  ValidationErrors,
+  ValidatorFn,
   Validators,
 } from '@angular/forms';
+import { Router } from '@angular/router';
+import { ToastService } from 'src/app/services/toast.service';
 import { FormErrorCodes } from 'src/app/shared/constant/FormErrorCodes';
 import { FormErrorMessages } from 'src/app/shared/constant/FormErrorMessages';
 import { CustomValidators } from 'src/app/shared/utils/custom-validators';
-import { RegistryService } from '../services/registry.service';
 import { RegistryStudentForm } from '../models/forms/RegistryStudentRequest.form';
 import { RegistryApiService } from '../services/registry-api.service';
-import { ToastService } from 'src/app/services/toast.service';
+
+type Step = 1 | 2 | 3;
+type ErrorKind = 'logic' | 'unexpected' | null;
+type WizardState = 'form' | 'success';
+type FingerprintKey = 'finger' | 'passes' | 'captured' | 'loading' | 'data';
+
+export const FINGERS: ReadonlyArray<{
+  id: string;
+  label: string;
+  hand: 'D' | 'I';
+}> = [
+  { id: 'right-thumb', label: 'Pulgar derecho', hand: 'D' },
+  { id: 'right-index', label: 'Índice derecho', hand: 'D' },
+  { id: 'right-middle', label: 'Medio derecho', hand: 'D' },
+  { id: 'right-ring', label: 'Anular derecho', hand: 'D' },
+  { id: 'right-little', label: 'Meñique derecho', hand: 'D' },
+  { id: 'left-thumb', label: 'Pulgar izquierdo', hand: 'I' },
+  { id: 'left-index', label: 'Índice izquierdo', hand: 'I' },
+  { id: 'left-middle', label: 'Medio izquierdo', hand: 'I' },
+  { id: 'left-ring', label: 'Anular izquierdo', hand: 'I' },
+  { id: 'left-little', label: 'Meñique izquierdo', hand: 'I' },
+];
 
 @Component({
   selector: 'app-registry',
@@ -29,89 +47,48 @@ import { ToastService } from 'src/app/services/toast.service';
 export class RegistryComponent implements OnInit {
   userBasicDataForm!: FormGroup<RegistryStudentForm>;
   userFingerprintsForm!: FormGroup;
+
   readonly formErrorMessage = FormErrorMessages;
   readonly formErrorCode = FormErrorCodes;
+  readonly fingers = FINGERS;
+  readonly grades = ['6', '7', '8', '9', '10', '11'];
+  readonly groups = ['1', '2', '3', '4'];
 
-  grades = ['6', '7', '8', '9', '10', '11'];
-  groups = ['1', '2', '3', '4'];
+  currentStep: Step = 1;
+  errorKind: ErrorKind = null;
+  showCancelModal = false;
+  wizardState: WizardState = 'form';
+  internalId = this.generateInternalId();
+  submitted = false;
 
   constructor(
     private fb: FormBuilder,
-    private location: Location,
+    private router: Router,
     private toast: ToastService,
-    private registryService: RegistryService,
     private registryApiService: RegistryApiService
   ) {}
 
-  /**
-   * Inicializa el componente.
-   * Crea el formulario para registrar un usuario.
-   */
   ngOnInit(): void {
     this.userBasicDataForm = this.buildBasicDataForm();
     this.userFingerprintsForm = this.buildFingerprintsForm();
   }
 
-  private buildFingerprintsForm(): FormGroup {
-    return this.fb.group({
-      fingerprints: this.fb.array([this.createFingerprintGroup()]),
-    });
+  get basicControls(): RegistryStudentForm {
+    return this.userBasicDataForm.controls;
   }
 
-  private createFingerprintGroup(): FormGroup {
-    return this.fb.group({
-      captured: [false],
-      data: [null],
-      loading: [false],
-    });
+  get fingerprints(): FormArray<FormGroup> {
+    return this.userFingerprintsForm.get('fingerprints') as FormArray<FormGroup>;
   }
 
-  get fingerprints(): FormArray {
-    return this.userFingerprintsForm.get('fingerprints') as FormArray;
+  get rightHandFingers() {
+    return this.fingers.filter((finger) => finger.hand === 'D');
   }
 
-  addFingerprint(): void {
-    if (this.fingerprints.length < 5) {
-      this.fingerprints.push(this.fb.control('', Validators.required));
-    }
+  get leftHandFingers() {
+    return this.fingers.filter((finger) => finger.hand === 'I');
   }
 
-  removeFingerprint(index: number): void {
-    if (this.fingerprints.length > 1) {
-      this.fingerprints.removeAt(index);
-    } else {
-      this.fingerprints.reset();
-    }
-  }
-
-  captureFingerprint(index: number): void {
-    const group = this.fingerprints.at(index) as FormGroup;
-
-    if (group.get('loading')?.value || group.get('captured')?.value) return;
-
-    group.patchValue({ loading: true }, { emitEvent: true });
-
-    setTimeout(() => {
-      const fakeFingerprintData = `huella-${index + 1}-${Date.now()}`;
-      group.patchValue({
-        data: fakeFingerprintData,
-        captured: true,
-        loading: false,
-      });
-    }, 2000);
-  }
-
-  /**
-   * Crea el formulario para registrar un usuario.
-   * El formulario contiene los campos:
-   * - firstName: primer nombre (requerido)
-   * - secondName: segundo nombre (no requerido)
-   * - firstLastName: primer apellido (requerido)
-   * - secondLastName: segundo apellido (no requerido)
-   * - idStudent: identificación del estudiante (requerido, entre 9 y 11 caracteres, solo números)
-   * - grade: grado del estudiante (requerido)
-   * - group: grupo del estudiante (requerido)
-   */
   private buildBasicDataForm(): FormGroup<RegistryStudentForm> {
     return this.fb.nonNullable.group({
       firstName: this.createNameControl(true),
@@ -129,13 +106,13 @@ export class RegistryComponent implements OnInit {
           ),
         ],
       }),
-      grade: this.fb.control<string | null>(null, {
+      grade: this.fb.nonNullable.control('', {
         validators: [Validators.required],
       }),
-      group: this.fb.control<string | null>(null, {
+      group: this.fb.nonNullable.control('', {
         validators: [Validators.required],
       }),
-      email: this.fb.nonNullable.control<string | null>(null, {
+      email: this.fb.nonNullable.control('', {
         validators: [
           Validators.required,
           Validators.email,
@@ -146,88 +123,224 @@ export class RegistryComponent implements OnInit {
           Validators.maxLength(255),
         ],
       }),
+      phone: this.fb.nonNullable.control('', {
+        validators: [
+          Validators.required,
+          Validators.pattern(/^[+()\-\s\d]+$/),
+          this.minCleanDigitsValidator(7),
+        ],
+      }),
     });
   }
 
-  /**
-   * Crea un control de formulario para un nombre.
-   * El nombre tiene un máximo de 20 caracteres y solo admite letras y espacios.
-   * Si se pasa `isRequired` como `true`, el control también admite la validación de que el campo sea requerido.
-   * @param isRequired Si el campo es requerido.
-   * @returns El control de formulario.
-   */
+  private buildFingerprintsForm(): FormGroup {
+    return this.fb.group({
+      fingerprints: this.fb.array([
+        this.createFingerprintGroup(),
+        this.createFingerprintGroup(),
+        this.createFingerprintGroup(),
+      ]),
+    });
+  }
+
+  private createFingerprintGroup(): FormGroup {
+    return this.fb.group({
+      finger: this.fb.nonNullable.control('', Validators.required),
+      passes: this.fb.nonNullable.control(0),
+      captured: this.fb.nonNullable.control(false),
+      loading: this.fb.nonNullable.control(false),
+      data: this.fb.control<string | null>(null),
+    });
+  }
+
   private createNameControl(isRequired: boolean): FormControl<string> {
     const validators = [
       Validators.maxLength(100),
       CustomValidators.patternValidator(
-        /^[A-Za-z ]+$/m,
+        /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+$/m,
         this.formErrorCode.LETTERS_ONLY
       ),
     ];
+
     if (isRequired) {
       validators.unshift(Validators.required);
     }
+
     return this.fb.nonNullable.control('', { validators });
   }
 
-  /**
-   * Crea un control de formulario para un nombre.
-   * El nombre puede ser requerido o no.
-   * @param isRequired Si es requerido.
-   * @returns El control de formulario.
-   */
-  private errorMessagesMap: Record<string, (error?: any) => string> = {
-    required: () => this.formErrorMessage.MANDATORY_MESSAGE,
-    minlength: (err) =>
-      this.formErrorMessage.MIN_LENGTH_MESSAGE(err.requiredLength),
-    maxlength: (err) =>
-      this.formErrorMessage.MAX_LENGTH_MESSAGE(err.requiredLength),
-    numbersOnly: () => this.formErrorMessage.NUMBERS_ONLY_MESSAGE,
-    lettersOnly: () => this.formErrorMessage.LETTERS_ONLY_MESSAGE,
-    emailFormat: () => this.formErrorMessage.INVALID_EMAIL_FORMAT_MESSAGE,
-  };
-
-  getFieldTooltip(controlName: string): string {
-    const control = this.userBasicDataForm.get(controlName);
-    if (!control) return '';
-
-    const hasRequired = control.hasValidator?.(Validators.required);
-
-    if (control.invalid && control.touched) {
-      return this.getAllErrorMessages(controlName);
-    }
-
-    if (!control.value && !hasRequired) {
-      return 'Campo opcional';
-    }
-
-    if (control.value && control.valid) {
-      return 'Campo correctamente diligenciado';
-    }
-
-    return 'Ingrese un valor válido';
+  private minCleanDigitsValidator(min: number): ValidatorFn {
+    return (control: AbstractControl): ValidationErrors | null => {
+      const digits = String(control.value ?? '').replace(/\D/g, '');
+      return digits.length >= min ? null : { minDigits: { requiredLength: min } };
+    };
   }
 
-  getFieldColor(controlName: string): string {
-    const control = this.userBasicDataForm.get(controlName);
-    if (!control) return 'accent';
-
-    if (control.invalid && control.touched) return 'warn';
-    if (control.valid) return 'primary';
-    return 'accent';
+  setFinger(index: number, finger: string): void {
+    const group = this.fingerprints.at(index);
+    group.patchValue({
+      finger,
+      passes: 0,
+      captured: false,
+      loading: false,
+      data: null,
+    });
+    this.errorKind = null;
   }
 
-  /**
-   * Obtiene todos los mensajes de error para un control de formulario específico.
-   * Si el control no tiene errores, devuelve una cadena vacía.
-   * Los mensajes de error se obtienen utilizando un mapa de funciones de mensajes de error.
-   *
-   * @param controlName - El nombre del control de formulario del cual obtener los mensajes de error.
-   * @returns Una cadena con los mensajes de error separados por saltos de línea,
-   *          o una cadena vacía si no hay errores en el control.
-   */
-  getAllErrorMessages(controlName: string): string {
-    const control = this.userBasicDataForm.get(controlName);
+  getActiveFingerprintIndex(): number {
+    const activeIndex = this.fingerprints.controls.findIndex(
+      (group) => !group.get('captured')?.value
+    );
+    return activeIndex === -1 ? this.fingerprints.length - 1 : activeIndex;
+  }
+
+  getUsedFingers(): string[] {
+    return this.fingerprints.controls
+      .map((group) => String(group.get('finger')?.value ?? ''))
+      .filter(Boolean);
+  }
+
+  captureFingerprint(index: number): void {
+    const group = this.fingerprints.at(index);
+
+    if (
+      group.get('loading')?.value ||
+      group.get('captured')?.value ||
+      !group.get('finger')?.value
+    ) {
+      return;
+    }
+
+    this.errorKind = null;
+    group.patchValue({ loading: true });
+
+    setTimeout(() => {
+      const nextPass = Math.min(Number(group.get('passes')?.value ?? 0) + 1, 2);
+      const captured = nextPass === 2;
+
+      group.patchValue({
+        passes: nextPass,
+        captured,
+        loading: false,
+        data: captured
+          ? `huella-${String(group.get('finger')?.value)}-${Date.now()}`
+          : group.get('data')?.value,
+      });
+    }, 1600);
+  }
+
+  triggerError(kind: 'logic' | 'unexpected'): void {
+    this.errorKind = kind;
+  }
+
+  retryFromError(): void {
+    this.errorKind = null;
+  }
+
+  cancelRegistration(): void {
+    this.showCancelModal = true;
+  }
+
+  confirmCancelRegistration(): void {
+    this.showCancelModal = false;
+    this.router.navigate(['/']);
+  }
+
+  startAnother(): void {
+    this.userBasicDataForm = this.buildBasicDataForm();
+    this.userFingerprintsForm = this.buildFingerprintsForm();
+    this.currentStep = 1;
+    this.errorKind = null;
+    this.showCancelModal = false;
+    this.wizardState = 'form';
+    this.submitted = false;
+    this.internalId = this.generateInternalId();
+  }
+
+  goToStep(step: Step): void {
+    if (step === this.currentStep) {
+      return;
+    }
+
+    if (step > this.currentStep && !this.canAdvanceFromCurrentStep()) {
+      return;
+    }
+
+    this.errorKind = null;
+    this.currentStep = step;
+  }
+
+  continueFromStep1(): void {
+    this.submitted = true;
+
+    if (this.userBasicDataForm.invalid) {
+      this.userBasicDataForm.markAllAsTouched();
+      return;
+    }
+
+    this.errorKind = null;
+    this.currentStep = 2;
+  }
+
+  continueFromStep2(): void {
+    if (!this.allFingerprintsDone()) {
+      return;
+    }
+
+    this.errorKind = null;
+    this.currentStep = 3;
+  }
+
+  allFingerprintsDone(): boolean {
+    return this.fingerprints.controls.every(
+      (group) => Boolean(group.get('finger')?.value) && group.get('captured')?.value
+    );
+  }
+
+  onSubmit(): void {
+    this.submitted = true;
+
+    if (this.userBasicDataForm.invalid || !this.allFingerprintsDone()) {
+      this.userBasicDataForm.markAllAsTouched();
+      return;
+    }
+
+    const payload = this.userBasicDataForm.getRawValue();
+
+    this.registryApiService.create(payload).subscribe({
+      next: () => {
+        this.internalId = this.generateInternalId();
+        this.wizardState = 'success';
+        this.errorKind = null;
+        this.toast.success('Estudiante registrado correctamente.');
+      },
+      error: (err) => {
+        if (err?.status === 409 || err?.error?.code === 'duplicate') {
+          this.triggerError('logic');
+          return;
+        }
+
+        this.triggerError('unexpected');
+      },
+    });
+  }
+
+  goHome(): void {
+    this.router.navigate(['/']);
+  }
+
+  fingerLabel(id: string): string {
+    return this.fingers.find((finger) => finger.id === id)?.label ?? 'Sin seleccionar';
+  }
+
+  fieldInvalid(controlName: keyof RegistryStudentForm): boolean {
+    const control = this.userBasicDataForm.controls[controlName];
+    return control.invalid && (control.touched || this.submitted);
+  }
+
+  getAllErrorMessages(controlName: keyof RegistryStudentForm): string {
+    const control = this.userBasicDataForm.controls[controlName];
 
     if (!control?.errors) {
       return '';
@@ -238,46 +351,141 @@ export class RegistryComponent implements OnInit {
         const fn = this.errorMessagesMap[errorKey];
         return fn ? fn(errorValue) : '';
       })
-      .filter((msg) => !!msg);
+      .filter(Boolean);
 
     return messages.join('\n');
   }
 
-  /**
-   * Envía el formulario si es válido.
-   * Si el formulario es inválido, no hace nada.
-   *
-   * @remarks
-   * Este método se llama cuando se envía el formulario.
-   * Si el formulario es válido, se muestran los valores del formulario en la consola.
-   * Si el formulario es inválido, se muestra un mensaje de error en la consola.
-   */
-  onSubmit() {
-    if (this.userBasicDataForm.invalid) {
-      this.userBasicDataForm.markAllAsTouched();
-      this.toast.error('Por favor completa todos los campos obligatorios.');
-      return;
+  fullName(): string {
+    const data = this.userBasicDataForm.getRawValue();
+    return [
+      data.firstName,
+      data.secondName,
+      data.firstLastName,
+      data.secondLastName,
+    ]
+      .filter(Boolean)
+      .join(' ');
+  }
+
+  gradeGroup(): string {
+    const data = this.userBasicDataForm.getRawValue();
+    return `${data.grade || '—'} · Grupo ${data.group || '—'}`;
+  }
+
+  getFingerprintValue(index: number, key: FingerprintKey): string | number | boolean | null {
+    return this.fingerprints.at(index).get(key)?.value ?? null;
+  }
+
+  isFingerDisabled(index: number, fingerId: string): boolean {
+    const currentFinger = this.getFingerprintValue(index, 'finger');
+    return currentFinger !== fingerId && this.getUsedFingers().includes(fingerId);
+  }
+
+  fingerprintState(index: number): 'done' | 'active' | 'pending' {
+    const group = this.fingerprints.at(index);
+
+    if (group.get('captured')?.value) {
+      return 'done';
     }
 
-    const payload = this.userBasicDataForm.getRawValue();
-
-    this.registryApiService.create(payload).subscribe({
-      next: (response) => {
-        this.toast.success('Estudiante registrado correctamente.');
-        this.goBack();
-      },
-      error: (err) => {
-        this.toast.error(
-          err?.error?.message || 'No se pudo registrar el estudiante.'
-        );
-      },
-    });
+    return index === this.getActiveFingerprintIndex() ? 'active' : 'pending';
   }
 
-  /**
-   * Vuelve a la página anterior.
-   */
-  goBack() {
-    this.location.back();
+  bioCanvasState(): 'idle' | 'scanning' | 'success' | 'error' {
+    if (this.errorKind) {
+      return 'error';
+    }
+
+    if (this.fingerprints.controls.some((group) => group.get('loading')?.value)) {
+      return 'scanning';
+    }
+
+    if (this.allFingerprintsDone()) {
+      return 'success';
+    }
+
+    return 'idle';
   }
+
+  bioStatusText(): string {
+    const activeIndex = this.getActiveFingerprintIndex();
+    const active = this.fingerprints.at(activeIndex);
+
+    if (this.errorKind === 'logic') {
+      return 'Huella duplicada detectada';
+    }
+
+    if (this.errorKind === 'unexpected') {
+      return 'Lector biométrico sin respuesta';
+    }
+
+    if (active.get('loading')?.value) {
+      return 'Escaneando huella digital';
+    }
+
+    if (this.allFingerprintsDone()) {
+      return 'Capturas biométricas completas';
+    }
+
+    const finger = String(active.get('finger')?.value ?? '');
+    return finger
+      ? `Listo para capturar ${this.fingerLabel(finger).toLowerCase()}`
+      : 'Selecciona el dedo para iniciar';
+  }
+
+  captureButtonText(index: number): string {
+    const finger = String(this.getFingerprintValue(index, 'finger') ?? '');
+    const passes = Number(this.getFingerprintValue(index, 'passes') ?? 0);
+
+    if (!finger) {
+      return 'Selecciona un dedo';
+    }
+
+    if (passes === 1) {
+      return 'Capturar pase 2/2';
+    }
+
+    return `Capturar ${this.fingerLabel(finger).toLowerCase()}`;
+  }
+
+  passDotActive(index: number, pass: number): boolean {
+    return Number(this.getFingerprintValue(index, 'passes') ?? 0) >= pass;
+  }
+
+  private canAdvanceFromCurrentStep(): boolean {
+    if (this.currentStep === 1) {
+      this.submitted = true;
+
+      if (this.userBasicDataForm.invalid) {
+        this.userBasicDataForm.markAllAsTouched();
+        return false;
+      }
+    }
+
+    if (this.currentStep === 2 && !this.allFingerprintsDone()) {
+      return false;
+    }
+
+    return true;
+  }
+
+  private generateInternalId(): string {
+    return `SCF-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+  }
+
+  private errorMessagesMap: Record<string, (error?: any) => string> = {
+    required: () => this.formErrorMessage.MANDATORY_MESSAGE,
+    minlength: (err) =>
+      this.formErrorMessage.MIN_LENGTH_MESSAGE(err.requiredLength),
+    maxlength: (err) =>
+      this.formErrorMessage.MAX_LENGTH_MESSAGE(err.requiredLength),
+    minDigits: (err) =>
+      this.formErrorMessage.MIN_LENGTH_MESSAGE(err.requiredLength),
+    pattern: () => '• Usa solo números, espacios, +, ( ), o -',
+    numbersOnly: () => this.formErrorMessage.NUMBERS_ONLY_MESSAGE,
+    lettersOnly: () => this.formErrorMessage.LETTERS_ONLY_MESSAGE,
+    emailFormat: () => this.formErrorMessage.INVALID_EMAIL_FORMAT_MESSAGE,
+    email: () => this.formErrorMessage.INVALID_EMAIL_FORMAT_MESSAGE,
+  };
 }

@@ -6,7 +6,8 @@ export interface RegistryStudentForm {
   firstLastName: FormControl<string>;
   secondLastName: FormControl<string>;
   idStudent: FormControl<string>;
-  grade: FormControl<string | null>;
-  group: FormControl<string | null>;
-  email: FormControl<string | null>;
+  grade: FormControl<string>;
+  group: FormControl<string>;
+  email: FormControl<string>;
+  phone: FormControl<string>;
 }
