@@ -20,6 +20,7 @@ import { FormErrorCodes } from 'src/app/shared/constant/FormErrorCodes';
 import { FormErrorMessages } from 'src/app/shared/constant/FormErrorMessages';
 import { CustomValidators } from 'src/app/shared/utils/custom-validators';
 import { RegistryStudentForm } from '../models/forms/RegistryStudentRequest.form';
+import { RegisteredStudentResponse } from '../models/response/RegisteredStudentResponse';
 import { RegistryApiService } from '../services/registry-api.service';
 
 type Step = 1 | 2 | 3;
@@ -63,7 +64,9 @@ export class RegistryComponent implements OnInit, OnDestroy {
   errorKind: ErrorKind = null;
   showCancelModal = false;
   wizardState: WizardState = 'form';
-  internalId = this.generateInternalId();
+  internalId: string = '';
+  username: string = '';
+  userId: number | null = null;
   submitted = false;
   deviceStatus: DeviceStatus = 'initializing';
   private destroy$ = new Subject<void>();
@@ -287,7 +290,9 @@ export class RegistryComponent implements OnInit, OnDestroy {
     this.showCancelModal = false;
     this.wizardState = 'form';
     this.submitted = false;
-    this.internalId = this.generateInternalId();
+    this.internalId = '';
+    this.username = '';
+    this.userId = null;
   }
 
   goToStep(step: Step): void {
@@ -341,8 +346,10 @@ export class RegistryComponent implements OnInit, OnDestroy {
     const payload = this.userBasicDataForm.getRawValue();
 
     this.registryApiService.create(payload).subscribe({
-      next: () => {
-        this.internalId = this.generateInternalId();
+      next: (response: RegisteredStudentResponse) => {
+        this.internalId = 'SCF-' + String(response.studentId).padStart(6, '0');
+        this.username = response.username;
+        this.userId = response.userId;
         this.wizardState = 'success';
         this.errorKind = null;
         this.toast.success('Estudiante registrado correctamente.');
@@ -500,10 +507,6 @@ export class RegistryComponent implements OnInit, OnDestroy {
     }
 
     return true;
-  }
-
-  private generateInternalId(): string {
-    return `SCF-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
   }
 
   private errorMessagesMap: Record<string, (error?: any) => string> = {
