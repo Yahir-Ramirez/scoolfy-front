@@ -8,7 +8,6 @@ import {
   SampleFormat,
 } from '@digitalpersona/devices';
 
-import Swal from 'sweetalert2';
 import { Subject } from 'rxjs';
 
 export type DeviceStatus =
@@ -49,75 +48,39 @@ export class FingerPrintService {
     }, 5000);
   }
 
-  private onDeviceConnected = (event: any) => {
-    console.log(event);
-  };
-  private onDeviceDisconnected = (event: any) => { };
-  private onReaderError = (event: any) => { };
   private onAcquisitionStarted = (event: any) => { };
   private onSampleAcquired = (event: any) => {
-    Swal.fire({
-      title: 'completado',
-      text: 'Se ha capturado la huella',
-      icon: 'success',
-      confirmButtonText: 'Aceptar',
-    });
     this.sampleObservable.next(Base64.fromBase64Url(event.samples[0]));
     return (this.huella = Base64.fromBase64Url(event.samples[0]));
   };
 
-  private onSampleAcquiredMultiple = async (event: any) => {
-    console.log("Huellas capturadas");
-    await Swal.fire({
-      title: `Huella ${this.samples.length + 1} capturada`,
-      text: "Presione aceptar para continuar",
-      icon: 'success',
-      confirmButtonText: 'Aceptar',
-    });
+  private onSampleAcquiredMultiple = (event: any) => {
     this.samples.push(Base64.fromBase64Url(event.samples[0]));
     if (this.samples.length === 3) {
       this.samplesObservable.next(this.samples);
       this.samples = [];
       this.destroyReader();
     }
-    else {
-      await Swal.fire({
-        title: 'Leyendo huella',
-        text: 'Por favor coloque su dedo en el lector',
-        icon: 'info',
-      });
-    }
   }
 
   private async initReaderObservable(cantidad: number = 1) {
-    this.reader.on('DeviceConnected', this.onDeviceConnected);
-    this.reader.on('DeviceDisconnected', this.onDeviceDisconnected);
-    this.reader.on('ErrorOccurred', this.onReaderError);
     cantidad === 1 ? this.reader.on('SamplesAcquired', this.onSampleAcquired)
       : this.reader.on('SamplesAcquired', this.onSampleAcquiredMultiple);
     this.reader.on('AcquisitionStarted', this.onAcquisitionStarted);
-    await this.reader.startAcquisition(SampleFormat.PngImage).then(() => {
-      Swal.fire({
-        title: 'Leyendo huella',
-        text: 'Por favor coloque su dedo en el lector',
-        icon: 'info',
-      });
-    }).catch(() => {
-      Swal.fire({
-        title: 'Error',
-        text: 'No se pudo iniciar la captura',
-        icon: 'error',
-      });
+    await this.reader.startAcquisition(SampleFormat.PngImage).catch((error) => {
+      this.sampleObservable.error(error);
+      this.samplesObservable.error(error);
     });
   }
 
   private async destroyReader() {
     await this.reader.stopAcquisition();
-    this.reader = this.reader.off();
+    this.reader.off('SamplesAcquired', this.onSampleAcquired);
+    this.reader.off('SamplesAcquired', this.onSampleAcquiredMultiple);
+    this.reader.off('AcquisitionStarted', this.onAcquisitionStarted);
   }
 
   leerHuella(cantidad = 1) {
-    console.log('hola mundo');
     this.initReaderObservable(cantidad);
     return this.sampleObservable.asObservable();
   }
