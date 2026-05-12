@@ -280,9 +280,12 @@
   color: var(--accent);
 }
 
-.fingerprint-wrap app-icon {
+.fingerprint-wrap img {
   width: 132px;
   height: 132px;
+  object-fit: contain;
+  position: relative;
+  z-index: 2;
 }
 
 .scan-line {
