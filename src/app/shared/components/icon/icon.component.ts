@@ -110,22 +110,22 @@ import { Component, Input } from '@angular/core';
       <svg
         viewBox="0 0 64 64"
         fill="none"
-        stroke-width="2.6"
+        stroke-width="1.6"
         stroke-linecap="round"
         stroke-linejoin="round"
         aria-hidden="true"
       >
-        <path d="M18 28c0-8 6-14 14-14s14 6 14 14" />
-        <path d="M14 36c0-11 8-20 18-20s18 9 18 20" />
-        <path d="M22 42c0-6 4-10 10-10s10 4 10 10" />
-        <path d="M26 50c2-4 3-8 3-12" />
-        <path d="M35 38c0 8-2 14-6 19" />
-        <path d="M39 48c1-3 1-6 1-9" />
-        <path d="M18 48c-2-4-3-8-3-12" />
-        <path d="M48 46c2-4 2-8 2-12" />
-        <path d="M23 24c2-3 5-5 9-5s7 2 9 5" />
-        <path d="M32 26c-7 0-13 5-13 12" />
-        <path d="M32 26c7 0 13 5 13 12" />
+        <path d="M32 8c-9 0-17 7-17 17" />
+        <path d="M16 30c-1 4-1 7 0 11" />
+        <path d="M19 50c2 3 4 5 6 6" />
+        <path d="M32 14c-7 0-13 6-13 13 0 5 1 10 3 14" />
+        <path d="M27 51c1 2 2 4 4 5" />
+        <path d="M32 20c-4 0-8 4-8 8 0 6 1 12 4 17" />
+        <path d="M32 26c-2 0-4 2-4 4 0 7 2 14 5 20" />
+        <path d="M36 28c1 2 1 4 1 6 0 6-2 12-4 17" />
+        <path d="M40 23c2 3 3 6 3 10 0 8-2 15-5 22" />
+        <path d="M44 18c3 4 4 8 4 13 0 8-2 16-5 23" />
+        <path d="M50 18c2 3 3 7 3 12" />
       </svg>
     </ng-template>
   `,
