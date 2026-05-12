@@ -8,4 +8,5 @@ export interface RegistryStudentRequest {
   group: string;
   email: string;
   phone: string;
+  fingerprints: { finger: string; samples: string[] }[];
 }

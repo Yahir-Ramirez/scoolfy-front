@@ -26,6 +26,10 @@
           <span class="k">ID interno</span>
           <span class="v mono">{{ internalId }}</span>
         </div>
+        <div>
+          <span class="k">Usuario asignado</span>
+          <span class="v mono">{{ username }}</span>
+        </div>
       </div>
 
       <div class="success-actions">
@@ -245,7 +249,19 @@
               </div>
 
               <div class="bio-stage">
+                <div
+                  class="device-status"
+                  [attr.data-status]="deviceStatus"
+                >
+                  <span class="dot"></span>
+                  <span>{{ deviceStatusLabel(deviceStatus) }}</span>
+                </div>
+
                 <div class="bio-canvas" [attr.data-state]="bioCanvasState()">
+                  <div class="banner device-banner" *ngIf="deviceStatus !== 'connected'">
+                    <app-icon name="alert-tri"></app-icon>
+                    <span>{{ deviceStatusLabel(deviceStatus) }}</span>
+                  </div>
                   <div class="ring r1"></div>
                   <div class="ring r2"></div>
                   <div class="ring r3"></div>
@@ -327,6 +343,7 @@
                     type="button"
                     [disabled]="
                       allFingerprintsDone() ||
+                      !canCapture() ||
                       !getFingerprintValue(getActiveFingerprintIndex(), 'finger') ||
                       getFingerprintValue(getActiveFingerprintIndex(), 'loading')
                     "

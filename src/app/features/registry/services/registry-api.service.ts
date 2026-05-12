@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { RegistryStudentRequest } from '../models/request/RegistryStudentRequest';
+import { RegisteredStudentResponse } from '../models/response/RegisteredStudentResponse';
 
 @Injectable({ providedIn: 'root' })
 export class RegistryApiService {
@@ -18,8 +19,8 @@ export class RegistryApiService {
     return this.http.get<RegistryStudentRequest>(`${this.baseUrl}/${id}`);
   }
 
-  create(request: RegistryStudentRequest): Observable<RegistryStudentRequest> {
-    return this.http.post<RegistryStudentRequest>(this.baseUrl, request, {
+  create(request: RegistryStudentRequest): Observable<RegisteredStudentResponse> {
+    return this.http.post<RegisteredStudentResponse>(this.baseUrl, request, {
       headers: new HttpHeaders({
         'Content-Type': 'application/json',
       }),

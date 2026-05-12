@@ -189,6 +189,60 @@
   align-items: stretch;
 }
 
+.device-status {
+  grid-column: 1 / -1;
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.device-status .dot {
+  background: var(--border-strong);
+}
+
+.device-status[data-status="initializing"] .dot {
+  animation: pulse-dot 1.2s ease-in-out infinite;
+  background: var(--text-3);
+}
+
+.device-status[data-status="connected"] {
+  color: var(--text-2);
+}
+
+.device-status[data-status="connected"] .dot {
+  background: var(--success);
+}
+
+.device-status[data-status="disconnected"] {
+  border-color: color-mix(in oklch, var(--warn) 35%, var(--border));
+  background: var(--warn-soft);
+  color: color-mix(in oklch, var(--warn) 70%, var(--text));
+}
+
+.device-status[data-status="disconnected"] .dot {
+  background: var(--warn);
+}
+
+.device-status[data-status="unavailable"],
+.device-status[data-status="error"] {
+  border-color: color-mix(in oklch, var(--danger) 28%, var(--border));
+  background: var(--danger-soft);
+  color: color-mix(in oklch, var(--danger) 72%, var(--text));
+}
+
+.device-status[data-status="unavailable"] .dot,
+.device-status[data-status="error"] .dot {
+  background: var(--danger);
+}
+
 .bio-canvas {
   position: relative;
   display: grid;
@@ -198,6 +252,15 @@
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: radial-gradient(circle at 50% 50%, var(--accent-soft) 0%, transparent 60%), var(--surface-2);
+}
+
+.device-banner {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  right: 18px;
+  z-index: 5;
+  justify-content: center;
 }
 
 .bio-canvas[data-state="error"] {
@@ -282,6 +345,19 @@
   height: 8px;
   border-radius: 50%;
   background: var(--accent);
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.9);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
 }
 
 .bio-side,

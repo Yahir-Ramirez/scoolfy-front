@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import {
   AbstractControl,
   FormArray,
@@ -10,11 +10,17 @@ import {
   Validators,
 } from '@angular/forms';
 import { Router } from '@angular/router';
+import { Subject, takeUntil } from 'rxjs';
+import {
+  DeviceStatus,
+  FingerPrintService,
+} from 'src/app/services/finger-print.service';
 import { ToastService } from 'src/app/services/toast.service';
 import { FormErrorCodes } from 'src/app/shared/constant/FormErrorCodes';
 import { FormErrorMessages } from 'src/app/shared/constant/FormErrorMessages';
 import { CustomValidators } from 'src/app/shared/utils/custom-validators';
 import { RegistryStudentForm } from '../models/forms/RegistryStudentRequest.form';
+import { RegisteredStudentResponse } from '../models/response/RegisteredStudentResponse';
 import { RegistryApiService } from '../services/registry-api.service';
 
 type Step = 1 | 2 | 3;
@@ -44,7 +50,7 @@ export const FINGERS: ReadonlyArray<{
   templateUrl: './registry.component.html',
   styleUrls: ['./registry.component.css'],
 })
-export class RegistryComponent implements OnInit {
+export class RegistryComponent implements OnInit, OnDestroy {
   userBasicDataForm!: FormGroup<RegistryStudentForm>;
   userFingerprintsForm!: FormGroup;
 
@@ -58,19 +64,33 @@ export class RegistryComponent implements OnInit {
   errorKind: ErrorKind = null;
   showCancelModal = false;
   wizardState: WizardState = 'form';
-  internalId = this.generateInternalId();
+  internalId: string = '';
+  username: string = '';
+  userId: number | null = null;
   submitted = false;
+  deviceStatus: DeviceStatus = 'initializing';
+  private destroy$ = new Subject<void>();
 
   constructor(
     private fb: FormBuilder,
     private router: Router,
     private toast: ToastService,
-    private registryApiService: RegistryApiService
+    private registryApiService: RegistryApiService,
+    private fingerPrintService: FingerPrintService
   ) {}
 
   ngOnInit(): void {
     this.userBasicDataForm = this.buildBasicDataForm();
     this.userFingerprintsForm = this.buildFingerprintsForm();
+    this.fingerPrintService.deviceStatus$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((status) => (this.deviceStatus = status));
+  }
+
+  ngOnDestroy(): void {
+    this.fingerPrintService.leerHuellaDestroy();
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   get basicControls(): RegistryStudentForm {
@@ -149,7 +169,7 @@ export class RegistryComponent implements OnInit {
       passes: this.fb.nonNullable.control(0),
       captured: this.fb.nonNullable.control(false),
       loading: this.fb.nonNullable.control(false),
-      data: this.fb.control<string | null>(null),
+      data: this.fb.nonNullable.control<string[]>([]),
     });
   }
 
@@ -183,7 +203,7 @@ export class RegistryComponent implements OnInit {
       passes: 0,
       captured: false,
       loading: false,
-      data: null,
+      data: [],
     });
     this.errorKind = null;
   }
@@ -207,7 +227,8 @@ export class RegistryComponent implements OnInit {
     if (
       group.get('loading')?.value ||
       group.get('captured')?.value ||
-      !group.get('finger')?.value
+      !group.get('finger')?.value ||
+      this.deviceStatus !== 'connected'
     ) {
       return;
     }
@@ -215,23 +236,38 @@ export class RegistryComponent implements OnInit {
     this.errorKind = null;
     group.patchValue({ loading: true });
 
-    setTimeout(() => {
-      const nextPass = Math.min(Number(group.get('passes')?.value ?? 0) + 1, 2);
-      const captured = nextPass === 2;
-
-      group.patchValue({
-        passes: nextPass,
-        captured,
-        loading: false,
-        data: captured
-          ? `huella-${String(group.get('finger')?.value)}-${Date.now()}`
-          : group.get('data')?.value,
-      });
-    }, 1600);
+    this.fingerPrintService.capturarPase().subscribe({
+      next: (sample) => {
+        const data = [...((group.get('data')?.value as string[]) ?? []), sample];
+        const passes = data.length;
+        const captured = passes === 2;
+        group.patchValue({ passes, captured, loading: false, data });
+      },
+      error: () => {
+        group.patchValue({ loading: false });
+        this.triggerError('unexpected');
+      },
+    });
   }
 
   triggerError(kind: 'logic' | 'unexpected'): void {
     this.errorKind = kind;
+  }
+
+  canCapture(): boolean {
+    return this.deviceStatus === 'connected';
+  }
+
+  deviceStatusLabel(status: DeviceStatus): string {
+    const labels: Record<DeviceStatus, string> = {
+      initializing: 'Detectando lector...',
+      connected: 'Lector listo',
+      disconnected: 'Conecta el lector USB para continuar',
+      unavailable: 'Agente del lector no detectado',
+      error: 'Error en el lector. Reintenta.',
+    };
+
+    return labels[status];
   }
 
   retryFromError(): void {
@@ -243,11 +279,13 @@ export class RegistryComponent implements OnInit {
   }
 
   confirmCancelRegistration(): void {
+    this.fingerPrintService.leerHuellaDestroy();
     this.showCancelModal = false;
     this.router.navigate(['/']);
   }
 
   startAnother(): void {
+    this.fingerPrintService.leerHuellaDestroy();
     this.userBasicDataForm = this.buildBasicDataForm();
     this.userFingerprintsForm = this.buildFingerprintsForm();
     this.currentStep = 1;
@@ -255,7 +293,9 @@ export class RegistryComponent implements OnInit {
     this.showCancelModal = false;
     this.wizardState = 'form';
     this.submitted = false;
-    this.internalId = this.generateInternalId();
+    this.internalId = '';
+    this.username = '';
+    this.userId = null;
   }
 
   goToStep(step: Step): void {
@@ -306,11 +346,18 @@ export class RegistryComponent implements OnInit {
       return;
     }
 
-    const payload = this.userBasicDataForm.getRawValue();
+    const basic = this.userBasicDataForm.getRawValue();
+    const fingerprintsPayload = this.fingerprints.controls.map((group) => ({
+      finger: String(group.get('finger')!.value),
+      samples: (group.get('data')!.value as string[]) ?? [],
+    }));
+    const payload = { ...basic, fingerprints: fingerprintsPayload };
 
     this.registryApiService.create(payload).subscribe({
-      next: () => {
-        this.internalId = this.generateInternalId();
+      next: (response: RegisteredStudentResponse) => {
+        this.internalId = 'SCF-' + String(response.studentId).padStart(6, '0');
+        this.username = response.username;
+        this.userId = response.userId;
         this.wizardState = 'success';
         this.errorKind = null;
         this.toast.success('Estudiante registrado correctamente.');
@@ -468,10 +515,6 @@ export class RegistryComponent implements OnInit {
     }
 
     return true;
-  }
-
-  private generateInternalId(): string {
-    return `SCF-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
   }
 
   private errorMessagesMap: Record<string, (error?: any) => string> = {
