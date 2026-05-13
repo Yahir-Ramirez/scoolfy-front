@@ -103,6 +103,58 @@ import { Component, Input } from '@angular/core';
           <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
           <path d="m9 12 2 2 4-5" />
         </ng-container>
+        <ng-container *ngSwitchCase="'search'">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M21 21l-4.3-4.3" />
+        </ng-container>
+        <ng-container *ngSwitchCase="'filter'">
+          <path d="M3 5h18" />
+          <path d="M6 12h12" />
+          <path d="M10 19h4" />
+        </ng-container>
+        <ng-container *ngSwitchCase="'calendar'">
+          <rect x="3" y="4" width="18" height="18" rx="2" />
+          <path d="M16 2v4" />
+          <path d="M8 2v4" />
+          <path d="M3 10h18" />
+        </ng-container>
+        <ng-container *ngSwitchCase="'chevron-left'">
+          <path d="M15 18l-6-6 6-6" />
+        </ng-container>
+        <ng-container *ngSwitchCase="'chevron-right'">
+          <path d="M9 18l6-6-6-6" />
+        </ng-container>
+        <ng-container *ngSwitchCase="'chevron-down'">
+          <path d="M6 9l6 6 6-6" />
+        </ng-container>
+        <ng-container *ngSwitchCase="'download'">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <path d="M7 10l5 5 5-5" />
+          <path d="M12 15V3" />
+        </ng-container>
+        <ng-container *ngSwitchCase="'sort-desc'">
+          <path d="M3 6h13" />
+          <path d="M3 12h9" />
+          <path d="M3 18h5" />
+          <path d="M17 8l4 4-4 4" />
+          <path d="M21 12h-4" />
+        </ng-container>
+        <ng-container *ngSwitchCase="'more'">
+          <circle cx="5" cy="12" r="1.2" />
+          <circle cx="12" cy="12" r="1.2" />
+          <circle cx="19" cy="12" r="1.2" />
+        </ng-container>
+        <ng-container *ngSwitchCase="'inbox'">
+          <path d="M22 12h-6l-2 3h-4l-2-3H2" />
+          <path d="M5.5 5h13l3 7v6a2 2 0 0 1-2 2H4.5a2 2 0 0 1-2-2v-6l3-7z" />
+        </ng-container>
+        <ng-container *ngSwitchCase="'mail'">
+          <rect x="3" y="5" width="18" height="14" rx="2" />
+          <path d="M3 7l9 7 9-7" />
+        </ng-container>
+        <ng-container *ngSwitchCase="'phone'">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+        </ng-container>
       </ng-container>
     </svg>
 
