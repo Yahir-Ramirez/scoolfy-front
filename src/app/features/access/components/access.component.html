@@ -1,1 +1,233 @@
-<p>access works!</p>
+<ng-template #fingerprintSvg>
+  <svg class="print" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+    <path d="M32 8c-9 0-17 7-17 17" />
+    <path d="M16 30c-1 4-1 7 0 11" />
+    <path d="M19 50c2 3 4 5 6 6" />
+    <path d="M32 14c-7 0-13 6-13 13 0 5 1 10 3 14" />
+    <path d="M27 51c1 2 2 4 4 5" />
+    <path d="M32 20c-4 0-8 4-8 8 0 6 1 12 4 17" />
+    <path d="M32 26c-2 0-4 2-4 4 0 7 2 14 5 20" />
+    <path d="M36 28c1 2 1 4 1 6 0 6-2 12-4 17" />
+    <path d="M40 23c2 3 3 6 3 10 0 8-2 15-5 22" />
+    <path d="M44 18c3 4 4 8 4 13 0 8-2 16-5 23" />
+    <path d="M50 18c2 3 3 7 3 12" />
+  </svg>
+</ng-template>
+
+<section class="course-strip">
+  <div class="course-strip-inner">
+    <div class="course-rows">
+      <div class="course-row">
+        <div class="row-label">Grado</div>
+        <div class="chip-row" role="radiogroup" aria-label="Grado">
+          <button
+            *ngFor="let g of grades"
+            class="chip"
+            [attr.aria-pressed]="course.grade === g"
+            (click)="setGrade(g)"
+          >
+            {{ g }}°
+          </button>
+        </div>
+      </div>
+      <div class="course-row">
+        <div class="row-label">Grupo</div>
+        <div class="chip-row" role="radiogroup" aria-label="Grupo">
+          <button
+            *ngFor="let g of groups"
+            class="chip"
+            [attr.aria-pressed]="course.group === g"
+            (click)="setGroup(g)"
+          >
+            {{ g }}
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="course-badge">
+      <div class="head">
+        <div class="head-label">Curso activo</div>
+        <div class="device-pill" [attr.data-state]="device">
+          <span class="dot"></span>
+          <span>{{ deviceLabel() }}</span>
+        </div>
+      </div>
+      <div *ngIf="course.grade && course.group" class="value">
+        <span class="accent">{{ course.grade }}°</span> · Grupo {{ course.group }}
+      </div>
+      <div *ngIf="!course.grade || !course.group" class="value muted">
+        Selecciona grado y grupo
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="device-banner-wrap" *ngIf="device !== 'ready'">
+  <div class="device-banner" [class.warn]="device === 'usb'" [class.danger]="device === 'no-agent' || device === 'error'">
+    <app-icon [name]="device === 'usb' ? 'alert' : 'alert-tri'"></app-icon>
+    <div class="body">
+      <ng-container [ngSwitch]="device">
+        <ng-container *ngSwitchCase="'usb'">
+          <p><strong>Conecta el lector de huellas al puerto USB.</strong></p>
+          <p>No se detecta el dispositivo biométrico. Verifica el cable antes de continuar.</p>
+        </ng-container>
+        <ng-container *ngSwitchCase="'no-agent'">
+          <p><strong>El agente de Scoolfy no está activo en este equipo.</strong></p>
+          <p>Reinicia el servicio o contacta al administrador del sistema.</p>
+        </ng-container>
+        <ng-container *ngSwitchCase="'error'">
+          <p><strong>Error de comunicación con el lector biométrico.</strong></p>
+          <p>Desconecta y reconecta el lector. Si persiste, reporta el incidente.</p>
+        </ng-container>
+      </ng-container>
+    </div>
+  </div>
+</div>
+
+<main class="access-page">
+  <div class="access-inner">
+    <div class="stage">
+      <div class="stage-body">
+        <ng-container *ngIf="isBlocked">
+          <div class="stage-blocked">
+            <div class="fp-visual">
+              <ng-container *ngTemplateOutlet="fingerprintSvg"></ng-container>
+            </div>
+            <h2 class="stage-headline">
+              {{ blockedReason === 'device' ? 'Lector no disponible' : 'Selecciona grado y grupo para comenzar' }}
+            </h2>
+            <p class="stage-sub">
+              {{ blockedReason === 'device'
+                  ? 'Atiende la alerta del banner antes de registrar entradas.'
+                  : 'Usa el selector de chips arriba para activar el curso.' }}
+            </p>
+            <div class="stage-actions">
+              <button class="btn btn-primary" disabled>
+                <app-icon name="fingerprint"></app-icon> Escanear huella
+              </button>
+            </div>
+          </div>
+        </ng-container>
+
+        <ng-container *ngIf="!isBlocked && central === 'idle'">
+          <div class="stage-idle">
+            <div class="fp-visual">
+              <ng-container *ngTemplateOutlet="fingerprintSvg"></ng-container>
+            </div>
+            <h2 class="stage-headline">Coloca la huella en el lector</h2>
+            <p class="stage-sub">El sistema identificará al estudiante y registrará su entrada automáticamente.</p>
+            <div class="stage-actions">
+              <button class="btn btn-primary" (click)="scan()" [disabled]="!canScan">
+                <app-icon name="fingerprint"></app-icon> Escanear huella
+              </button>
+            </div>
+          </div>
+        </ng-container>
+
+        <ng-container *ngIf="!isBlocked && central === 'scanning'">
+          <div class="stage-scanning">
+            <div class="fp-visual">
+              <div class="ring r1"></div>
+              <div class="ring r2"></div>
+              <div class="ring r3"></div>
+              <ng-container *ngTemplateOutlet="fingerprintSvg"></ng-container>
+              <div class="scan-line"></div>
+            </div>
+            <h2 class="stage-headline">Identificando estudiante...</h2>
+            <p class="stage-sub">Mantén el dedo en el lector mientras se valida la huella.</p>
+            <div class="stage-actions">
+              <button class="btn btn-primary" disabled>
+                <app-icon name="fingerprint"></app-icon> Escaneando
+              </button>
+            </div>
+          </div>
+        </ng-container>
+
+        <ng-container *ngIf="!isBlocked && central === 'success' && result">
+          <div class="stage-success">
+            <div class="success-avatar">
+              {{ initialsOf(result.name) }}
+              <div class="check-dot"><app-icon name="check"></app-icon></div>
+            </div>
+            <h2 class="name">{{ result.name }}</h2>
+            <div class="meta">
+              <span class="course-chip">{{ result.grade }}° · Grupo {{ result.group }}</span>
+              <span class="time-stamp">{{ result.time }}</span>
+            </div>
+            <div class="timing-badge" [class.ontime]="result.timing === 'ontime'" [class.late]="result.timing === 'late'">
+              <app-icon [name]="result.timing === 'ontime' ? 'check' : 'clock'"></app-icon>
+              {{ result.timing === 'ontime' ? 'A tiempo' : 'Tarde' }}
+            </div>
+            <div *ngIf="activeMode" class="auto-hint">
+              <span class="timer-dot"></span>
+              Volviendo al lector...
+            </div>
+          </div>
+        </ng-container>
+
+        <ng-container *ngIf="!isBlocked && central === 'unrecognized'">
+          <div class="stage-error">
+            <div class="fp-visual">
+              <ng-container *ngTemplateOutlet="fingerprintSvg"></ng-container>
+              <div class="error-icon-wrap">
+                <app-icon name="x"></app-icon>
+              </div>
+            </div>
+            <h2 class="stage-headline">Huella no reconocida</h2>
+            <p class="stage-sub">Pide al estudiante volver a colocar el dedo. Si persiste, repórtalo al administrador.</p>
+            <div class="stage-actions">
+              <button class="btn btn-primary" (click)="retry()">
+                <app-icon name="refresh"></app-icon> Reintentar
+              </button>
+            </div>
+          </div>
+        </ng-container>
+
+        <ng-container *ngIf="!isBlocked && central === 'duplicate' && result">
+          <div class="stage-duplicate">
+            <div class="duplicate-card">
+              <div class="icon"><app-icon name="clock"></app-icon></div>
+              <h3>Entrada ya registrada</h3>
+              <p>
+                <strong>{{ result.name }}</strong> ya registró su entrada hoy a las <span class="time">{{ result.time }}</span>.
+              </p>
+              <p class="duplicate-note">No se duplica el registro. Continúa con el siguiente estudiante.</p>
+              <button class="btn btn-primary" (click)="continueAfterDuplicate()">OK, continuar</button>
+            </div>
+          </div>
+        </ng-container>
+      </div>
+
+      <div class="stage-foot">
+        <div *ngIf="lastEntry" class="last-entry">
+          <span class="label">Última entrada:</span>
+          <span class="name">{{ lastEntry.name }}</span>
+          <span class="sep">·</span>
+          <span>{{ lastEntry.grade }}° G{{ lastEntry.group }}</span>
+          <span class="sep">·</span>
+          <span class="time">{{ lastEntry.time }}</span>
+          <span class="sep">·</span>
+          <span class="timing" [class.ontime]="lastEntry.timing === 'ontime'" [class.late]="lastEntry.timing === 'late'">
+            {{ lastEntry.timing === 'ontime' ? 'A TIEMPO' : 'TARDE' }}
+          </span>
+        </div>
+        <div *ngIf="!lastEntry" class="last-entry">
+          <span class="label">Aún no hay entradas en esta sesión.</span>
+        </div>
+
+        <label class="entrada-toggle" [attr.data-on]="activeMode" (click)="toggleActiveMode(); $event.preventDefault()">
+          <div class="switch"></div>
+          <span>Modo entrada activa</span>
+        </label>
+      </div>
+    </div>
+
+    <div *ngIf="isDemoMode" class="banner info demo-banner">
+      <app-icon name="info"></app-icon>
+      <div class="body">
+        <p><strong>Modo demo activo.</strong></p>
+        <p>La identificación es simulada. Las entradas no se envían al backend.</p>
+      </div>
+    </div>
+  </div>
+</main>
