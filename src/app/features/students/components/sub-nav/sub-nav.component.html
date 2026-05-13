@@ -1,0 +1,12 @@
+<nav class="sub-nav" aria-label="Secciones de estudiantes">
+  <div class="sub-nav-inner">
+    <a routerLink="directory" routerLinkActive="active">
+      Directorio
+      <span class="count-badge">{{ summary?.totalStudents ?? "..." }}</span>
+    </a>
+    <a routerLink="attendance" routerLinkActive="active">
+      Asistencias
+      <span class="count-badge">{{ summary?.todayAttendanceCount ?? "..." }}</span>
+    </a>
+  </div>
+</nav>

@@ -1,0 +1,4 @@
+<ng-container *ngFor="let _ of visible; let i = index">
+  <span *ngIf="avatar && i === 0" class="skel avatar"></span>
+  <span *ngIf="!avatar || i !== 0" class="skel" [class.line-sm]="i % 3 === 2" [class.line-md]="i % 3 !== 2"></span>
+</ng-container>

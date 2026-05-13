@@ -1,0 +1,12 @@
+.students-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 28px 32px 56px;
+}
+
+@media (max-width: 900px) {
+  .students-page {
+    padding: 22px 18px 42px;
+  }
+}

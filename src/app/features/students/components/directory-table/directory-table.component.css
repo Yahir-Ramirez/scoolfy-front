@@ -1,0 +1,10 @@
+@import '../table-shared.css';
+
+.avatar-col {
+  width: 60px;
+}
+
+.action-col {
+  width: 100px;
+  text-align: right;
+}

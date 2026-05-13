@@ -1,0 +1,13 @@
+<div class="filter-group" role="group" [attr.aria-label]="label">
+  <span class="group-label">{{ label }}</span>
+  <button
+    *ngFor="let option of options"
+    type="button"
+    class="fchip"
+    [class.text-chip]="textChip"
+    [attr.aria-pressed]="isSelected(option.value)"
+    (click)="toggle(option.value)"
+  >
+    {{ option.label }}
+  </button>
+</div>

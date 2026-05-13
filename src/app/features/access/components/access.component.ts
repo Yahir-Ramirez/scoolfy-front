@@ -5,8 +5,6 @@ import {
   DeviceStatus,
   FingerPrintService,
 } from 'src/app/services/finger-print.service';
-import { environment } from 'src/environments/environment';
-import { SAMPLE_STUDENTS } from '../data/sample-students';
 import {
   CentralState,
   Course,
@@ -14,6 +12,8 @@ import {
   EntryResult,
   Timing,
 } from '../models/entry-result';
+import { AccessCheckInResponse, AccessStatus } from '../models/response/access-check-in-response';
+import { AccessApiService } from '../services/access-api.service';
 
 @Component({
   selector: 'app-access',
@@ -31,13 +31,13 @@ export class AccessComponent implements OnInit, OnDestroy {
   lastEntry: EntryResult | null = null;
   activeMode = true;
 
-  readonly isDemoMode = !environment.sendAccessRequest;
-
   private destroy$ = new Subject<void>();
-  private scanTimer: ReturnType<typeof setTimeout> | null = null;
   private autoReturnTimer: ReturnType<typeof setTimeout> | null = null;
 
-  constructor(private fingerPrintService: FingerPrintService) {}
+  constructor(
+    private fingerPrintService: FingerPrintService,
+    private accessApiService: AccessApiService
+  ) {}
 
   ngOnInit(): void {
     this.fingerPrintService.deviceStatus$
@@ -111,32 +111,41 @@ export class AccessComponent implements OnInit, OnDestroy {
       .capturarPase()
       .pipe(takeUntil(this.destroy$))
       .subscribe({
-        next: () => this.simulateIdentification(),
+        next: (sample) => {
+          this.checkIn(sample);
+        },
         error: () => {
-          this.central = 'unrecognized';
+          this.finishFailure('unexpected');
         },
       });
   }
 
-  private simulateIdentification(): void {
-    const r = Math.random();
-    if (r < 0.8) this.finishSuccess();
-    else if (r < 0.92) this.central = 'unrecognized';
-    else this.finishDuplicate();
+  private checkIn(fingerprintSample: string): void {
+    this.accessApiService
+      .checkIn({
+        fingerprintSample,
+        // TODO(campus): leer de configuración cuando el front tenga selector de sede
+        campusId: 1,
+        grade: this.course.grade?.toString(),
+        group: this.course.group?.toString(),
+      })
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (response) => this.finishSuccess(response),
+        error: (err) => {
+          this.finishFailure(err?.status === 404 ? 'unrecognized' : 'unexpected');
+        },
+      });
   }
 
-  private finishSuccess(): void {
-    const student =
-      SAMPLE_STUDENTS[Math.floor(Math.random() * SAMPLE_STUDENTS.length)];
-    const now = new Date();
-    const timing: Timing = now.getMinutes() < 15 ? 'ontime' : 'late';
+  private finishSuccess(response: AccessCheckInResponse): void {
     const entry: EntryResult = {
-      id: Date.now(),
-      name: student.name,
-      grade: this.course.grade as number,
-      group: this.course.group as number,
-      time: this.formatTime(now),
-      timing,
+      id: response.studentId,
+      name: response.fullName,
+      grade: Number(response.grade),
+      group: Number(response.group),
+      time: this.formatTime(new Date(response.entryTime)),
+      timing: this.mapTiming(response.status),
     };
     this.result = entry;
     this.lastEntry = entry;
@@ -150,26 +159,11 @@ export class AccessComponent implements OnInit, OnDestroy {
     }
   }
 
-  private finishDuplicate(): void {
-    const student =
-      SAMPLE_STUDENTS[Math.floor(Math.random() * SAMPLE_STUDENTS.length)];
-    this.result = {
-      id: Date.now(),
-      name: student.name,
-      grade: this.course.grade as number,
-      group: this.course.group as number,
-      time: '6:08 a. m.',
-      timing: 'ontime',
-    };
-    this.central = 'duplicate';
+  private finishFailure(kind: 'unrecognized' | 'unexpected'): void {
+    this.central = kind;
   }
 
   retry(): void {
-    this.central = 'idle';
-  }
-
-  continueAfterDuplicate(): void {
-    this.result = null;
     this.central = 'idle';
   }
 
@@ -208,6 +202,10 @@ export class AccessComponent implements OnInit, OnDestroy {
   }
 
   private formatTime(d: Date): string {
+    if (Number.isNaN(d.getTime())) {
+      return '';
+    }
+
     let h = d.getHours();
     const m = d.getMinutes();
     const ampm = h < 12 ? 'a. m.' : 'p. m.';
@@ -216,11 +214,19 @@ export class AccessComponent implements OnInit, OnDestroy {
     return `${h}:${m.toString().padStart(2, '0')} ${ampm}`;
   }
 
-  private clearTimers(): void {
-    if (this.scanTimer) {
-      clearTimeout(this.scanTimer);
-      this.scanTimer = null;
+  private mapTiming(status: AccessStatus): Timing {
+    switch (status) {
+      case 'LATE':
+        return 'late';
+      case 'EARLY':
+        return 'early';
+      case 'ON_TIME':
+      default:
+        return 'ontime';
     }
+  }
+
+  private clearTimers(): void {
     if (this.autoReturnTimer) {
       clearTimeout(this.autoReturnTimer);
       this.autoReturnTimer = null;

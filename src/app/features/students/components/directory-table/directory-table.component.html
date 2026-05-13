@@ -1,0 +1,45 @@
+<table class="data">
+  <thead>
+    <tr>
+      <th class="avatar-col"></th>
+      <th class="sortable" [class.sorted]="sortKey === 'name'" (click)="toggleSort('name')">
+        Nombre completo
+        <app-icon *ngIf="sortKey === 'name'" name="chevron-down" [class.asc]="sortDir === 'asc'"></app-icon>
+      </th>
+      <th class="sortable" [class.sorted]="sortKey === 'nuip'" (click)="toggleSort('nuip')">
+        NUIP
+        <app-icon *ngIf="sortKey === 'nuip'" name="chevron-down" [class.asc]="sortDir === 'asc'"></app-icon>
+      </th>
+      <th>Grado / Grupo</th>
+      <th>Estado</th>
+      <th class="action-col"></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let row of skeletonRows" [hidden]="!loading">
+      <td><app-skeleton-row [cells]="1" [avatar]="true"></app-skeleton-row></td>
+      <td><app-skeleton-row [cells]="1"></app-skeleton-row></td>
+      <td><app-skeleton-row [cells]="1"></app-skeleton-row></td>
+      <td><app-skeleton-row [cells]="1"></app-skeleton-row></td>
+      <td><app-skeleton-row [cells]="1"></app-skeleton-row></td>
+      <td><app-skeleton-row [cells]="1"></app-skeleton-row></td>
+    </tr>
+    <tr *ngFor="let student of students" (click)="viewStudent.emit(student)">
+      <td><div class="mini-avatar">{{ student.initials }}</div></td>
+      <td class="name-cell">{{ student.fullName }}</td>
+      <td class="nuip-cell">{{ student.nuip }}</td>
+      <td><span class="course-chip-sm">{{ student.grade }}° · G{{ student.group }}</span></td>
+      <td>
+        <span class="status-badge" [class.active]="student.active" [class.inactive]="!student.active">
+          <span class="dot"></span>
+          {{ student.active ? "Activo" : "Inactivo" }}
+        </span>
+      </td>
+      <td class="action-col">
+        <button type="button" class="action-btn-ghost" (click)="$event.stopPropagation(); viewStudent.emit(student)">
+          Ver <app-icon name="chevron-right"></app-icon>
+        </button>
+      </td>
+    </tr>
+  </tbody>
+</table>

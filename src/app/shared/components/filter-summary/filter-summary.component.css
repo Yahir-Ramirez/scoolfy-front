@@ -1,0 +1,29 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+button {
+  display: grid;
+  padding: 0;
+  place-items: center;
+  color: inherit;
+}
+
+app-icon {
+  width: 11px;
+  height: 11px;
+}

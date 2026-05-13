@@ -1,0 +1,80 @@
+<div *ngIf="open" class="modal-backdrop" (click)="closeModal()">
+  <section class="export-modal" role="dialog" aria-modal="true" aria-labelledby="export-title" (click)="$event.stopPropagation()">
+    <header class="export-head">
+      <h3 id="export-title">Exportar informe de asistencias</h3>
+      <p>Genera un archivo con los registros del rango y formato seleccionados.</p>
+    </header>
+
+    <div class="export-body">
+      <div>
+        <div class="export-field-label">Formato</div>
+        <div class="fmt-row">
+          <button type="button" class="fmt-card" [attr.aria-pressed]="format === 'xlsx'" (click)="format = 'xlsx'">
+            <span class="ext">XLSX</span>
+            <span>
+              <span class="fmt-name">Excel</span>
+              <span class="fmt-desc">Hoja de calculo editable</span>
+            </span>
+          </button>
+          <button type="button" class="fmt-card" [attr.aria-pressed]="format === 'pdf'" (click)="format = 'pdf'">
+            <span class="ext">PDF</span>
+            <span>
+              <span class="fmt-name">PDF</span>
+              <span class="fmt-desc">Documento listo para imprimir</span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <div class="export-field-label">Rango de fechas</div>
+        <div class="range-options">
+          <button type="button" class="range-row" [attr.aria-pressed]="range === 'day'" (click)="range = 'day'">
+            <span class="range-radio"></span>
+            <span class="range-label">Solo este dia</span>
+            <span class="range-hint">1 dia</span>
+          </button>
+          <button type="button" class="range-row" [attr.aria-pressed]="range === 'week'" (click)="range = 'week'">
+            <span class="range-radio"></span>
+            <span class="range-label">Esta semana</span>
+            <span class="range-hint">lun. - vie.</span>
+          </button>
+          <button type="button" class="range-row" [attr.aria-pressed]="range === 'month'" (click)="range = 'month'">
+            <span class="range-radio"></span>
+            <span class="range-label">Este mes</span>
+            <span class="range-hint">mayo 2026</span>
+          </button>
+          <button type="button" class="range-row" [attr.aria-pressed]="range === 'custom'" (click)="range = 'custom'">
+            <span class="range-radio"></span>
+            <span class="range-label">Rango personalizado</span>
+            <span class="range-hint">definir fechas</span>
+          </button>
+
+          <div *ngIf="range === 'custom'" class="custom-range">
+            <label>
+              Desde
+              <input type="date" [(ngModel)]="from" />
+            </label>
+            <label>
+              Hasta
+              <input type="date" [(ngModel)]="to" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="export-foot">
+      <div class="export-count">
+        <ng-container *ngIf="activeFilters > 0">
+          <strong>{{ activeFilters }}</strong> {{ activeFilters === 1 ? "filtro aplicado" : "filtros aplicados" }}
+        </ng-container>
+      </div>
+      <button type="button" class="btn btn-ghost" (click)="closeModal()">Cancelar</button>
+      <button type="button" class="btn btn-primary" (click)="export()">
+        <app-icon name="download"></app-icon>
+        Exportar
+      </button>
+    </footer>
+  </section>
+</div>

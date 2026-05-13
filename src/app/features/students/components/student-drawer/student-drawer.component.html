@@ -1,0 +1,96 @@
+<ng-container *ngIf="state$ | async as state">
+  <aside class="drawer-shell" [class.is-open]="state.open" [attr.aria-hidden]="!state.open">
+    <ng-container *ngIf="state.student as student">
+      <div class="drawer-head">
+        <div class="big-avatar">{{ student.initials }}</div>
+        <div class="name-block">
+          <div class="name">{{ student.fullName }}</div>
+          <div class="meta-row">
+            <span class="course-chip-sm">{{ student.grade }}° · G{{ student.group }}</span>
+            <span class="status-badge" [class.active]="student.active" [class.inactive]="!student.active">
+              <span class="dot"></span>
+              {{ student.active ? "Activo" : "Inactivo" }}
+            </span>
+          </div>
+        </div>
+        <button type="button" class="close-btn" aria-label="Cerrar" (click)="close()">
+          <app-icon name="x"></app-icon>
+        </button>
+      </div>
+
+      <div class="drawer-tabs" role="tablist">
+        <button type="button" [class.active]="state.tab === 'data'" (click)="setTab('data')">Datos personales</button>
+        <button type="button" [class.active]="state.tab === 'attendance'" (click)="setTab('attendance')">Asistencias</button>
+      </div>
+
+      <div class="drawer-body" *ngIf="state.tab === 'data'">
+        <div class="section-label">Identificacion</div>
+        <div class="kv-list">
+          <div class="kv-row">
+            <div class="k">NUIP</div>
+            <div class="v mono">{{ student.nuip }}</div>
+          </div>
+          <div class="kv-row">
+            <div class="k">ID interno</div>
+            <div class="v mono">{{ student.id }}</div>
+          </div>
+        </div>
+
+        <div class="section-label">Contacto</div>
+        <div class="kv-list">
+          <div class="kv-row">
+            <div class="k">Correo</div>
+            <div class="v with-icon"><app-icon name="mail"></app-icon>{{ student.email }}</div>
+          </div>
+          <div class="kv-row">
+            <div class="k">Telefono</div>
+            <div class="v mono with-icon"><app-icon name="phone"></app-icon>{{ student.phone }}</div>
+          </div>
+        </div>
+
+        <div class="section-label">Academico</div>
+        <div class="kv-list">
+          <div class="kv-row">
+            <div class="k">Grado y grupo</div>
+            <div class="v">{{ student.grade }}° · Grupo {{ student.group }}</div>
+          </div>
+          <div class="kv-row">
+            <div class="k">Fecha registro</div>
+            <div class="v">{{ student.regDate | date : "dd/MM/yyyy" }}</div>
+          </div>
+        </div>
+
+        <div class="section-label">Biometria</div>
+        <div class="fingers-list">
+          <span *ngFor="let finger of student.fingers" class="finger-badge">
+            <app-icon name="fingerprint"></app-icon>
+            {{ finger }}
+          </span>
+        </div>
+      </div>
+
+      <div class="drawer-body attendance-body" *ngIf="state.tab === 'attendance'">
+        <div class="section-label">Ultimos 7 dias</div>
+        <div class="mini-att" *ngIf="history$ | async as history">
+          <div *ngFor="let item of history" class="mini-att-row" [class.absent]="!item.entry">
+            <div class="day">
+              <span class="dow">{{ item.date | date : "EEE" : undefined : "es-CO" }}</span>
+              <span class="date">{{ item.date | date : "dd/MM" }}</span>
+            </div>
+            <div class="when">{{ item.entry ? (item.entry.arrived | date : "h:mm a" : undefined : "es-CO" | lowercase) : "Sin registro" }}</div>
+            <span class="status-badge" [class.ontime]="item.entry?.timing === 'ontime'" [class.late]="item.entry?.timing === 'late'" [class.absent]="!item.entry">
+              <span class="dot"></span>
+              {{ item.entry ? (item.entry.timing === "ontime" ? "A tiempo" : "Tarde") : "Ausente" }}
+            </span>
+          </div>
+        </div>
+        <div class="drawer-foot">
+          <button type="button" class="btn btn-ghost" (click)="seeFullHistory(state)">
+            Ver historial completo
+            <app-icon name="arrow-right"></app-icon>
+          </button>
+        </div>
+      </div>
+    </ng-container>
+  </aside>
+</ng-container>

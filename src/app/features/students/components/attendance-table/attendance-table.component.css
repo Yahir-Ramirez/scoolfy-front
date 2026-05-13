@@ -1,0 +1,9 @@
+@import '../table-shared.css';
+
+.time-head {
+  width: 140px;
+}
+
+.avatar-col {
+  width: 60px;
+}

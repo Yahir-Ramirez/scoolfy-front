@@ -20,7 +20,10 @@
     "module": "es2020",
     "lib": ["ES2022", "dom"],
     //agrego los modulos
-    "typeRoots": ["node_modules/@types", "src/app/core/modules"]
+    "typeRoots": ["node_modules/@types", "src/app/core/modules"],
+    "paths": {
+      "WebSdk": ["src/app/core/modules/websdk/index.js"]
+    }
   },
   "angularCompilerOptions": {
     "enableI18nLegacyMessageIdFormat": false,

@@ -1,0 +1,26 @@
+<div class="pagination">
+  <label class="page-size">
+    <span>Filas por pagina</span>
+    <select [ngModel]="pageSize" (ngModelChange)="setSize($event)">
+      <option *ngFor="let size of sizes" [ngValue]="size">{{ size }}</option>
+    </select>
+  </label>
+  <div class="page-info">
+    <strong>{{ from }}-{{ to }}</strong> de <strong>{{ total | number : "1.0-0" }}</strong> {{ label }}
+  </div>
+  <div class="page-controls">
+    <button type="button" class="page-btn double" [disabled]="page === 0" aria-label="Primera" (click)="go(0)">
+      <app-icon name="chevron-left"></app-icon><app-icon name="chevron-left"></app-icon>
+    </button>
+    <button type="button" class="page-btn" [disabled]="page === 0" aria-label="Anterior" (click)="go(page - 1)">
+      <app-icon name="chevron-left"></app-icon>
+    </button>
+    <span class="page-num">{{ page + 1 }} / {{ totalPages }}</span>
+    <button type="button" class="page-btn" [disabled]="page >= totalPages - 1" aria-label="Siguiente" (click)="go(page + 1)">
+      <app-icon name="chevron-right"></app-icon>
+    </button>
+    <button type="button" class="page-btn double" [disabled]="page >= totalPages - 1" aria-label="Ultima" (click)="go(totalPages - 1)">
+      <app-icon name="chevron-right"></app-icon><app-icon name="chevron-right"></app-icon>
+    </button>
+  </div>
+</div>
