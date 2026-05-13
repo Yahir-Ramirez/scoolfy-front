@@ -292,16 +292,16 @@
   display: grid;
   place-items: center;
 }
-.fp-visual svg.print {
+.fp-visual img.print {
   width: 156px;
   height: 156px;
-  color: var(--accent);
+  object-fit: contain;
   position: relative;
   z-index: 2;
-  transition: color .3s, opacity .3s;
+  transition: filter .3s, opacity .3s;
 }
-.stage-blocked .fp-visual svg.print { color: var(--text-3); opacity: 0.45; }
-.stage-error .fp-visual svg.print { color: var(--danger); }
+.stage-blocked .fp-visual img.print { opacity: 0.45; filter: grayscale(0.6); }
+.stage-error .fp-visual img.print { filter: grayscale(1) brightness(0.7) sepia(1) saturate(6) hue-rotate(-50deg); }
 .fp-visual .ring {
   position: absolute;
   border-radius: 50%;
