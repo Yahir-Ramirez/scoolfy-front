@@ -11,16 +11,19 @@ import { StudentsMockService } from '../../services/students-mock.service';
   styleUrls: ['./student-drawer.component.css'],
 })
 export class StudentDrawerComponent {
-  state$ = this.drawer.state;
-  history$: Observable<AttendanceHistoryEntry[]> = this.drawer.state.pipe(
-    switchMap((state) => (state.student ? this.studentsService.getStudentHistory(state.student.id, 7) : of([])))
-  );
+  state$: Observable<StudentDrawerState>;
+  history$: Observable<AttendanceHistoryEntry[]>;
 
   constructor(
     private drawer: StudentDrawerService,
     private studentsService: StudentsMockService,
     private router: Router
-  ) {}
+  ) {
+    this.state$ = this.drawer.state;
+    this.history$ = this.drawer.state.pipe(
+      switchMap((state) => (state.student ? this.studentsService.getStudentHistory(state.student.id, 7) : of([])))
+    );
+  }
 
   setTab(tab: 'data' | 'attendance'): void {
     this.drawer.setTab(tab);
