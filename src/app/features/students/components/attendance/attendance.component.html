@@ -1,0 +1,88 @@
+<div class="students-inner">
+  <div class="toolbar">
+    <app-date-picker [value]="filters.date" [max]="today" (valueChange)="setDate($event)"></app-date-picker>
+    <app-filter-chip-group label="Grado" [options]="gradeOptions" [selected]="filters.grades" (selectedChange)="setGrades($event)"></app-filter-chip-group>
+    <app-filter-chip-group label="Grupo" [options]="groupOptions" [selected]="filters.groups" (selectedChange)="setGroups($event)"></app-filter-chip-group>
+    <app-filter-chip-group
+      label="Estado"
+      [options]="timingOptions"
+      [selected]="filters.timing"
+      [textChip]="true"
+      (selectedChange)="setTiming($event)"
+    ></app-filter-chip-group>
+    <app-filter-summary [count]="activeFilterCount" (clear)="clearFilters()"></app-filter-summary>
+    <div class="toolbar-right">
+      <button type="button" class="btn btn-primary" (click)="exportOpen = true">
+        <app-icon name="download"></app-icon>
+        Exportar
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="highlightedStudentId" class="banner info">
+    <app-icon name="info"></app-icon>
+    <span>Historial solicitado para estudiante {{ highlightedStudentId }}. El filtro dedicado queda pendiente para una siguiente iteracion.</span>
+    <button type="button" class="inline-clear" (click)="removeStudentParam()">Quitar</button>
+  </div>
+
+  <app-stat-row [total]="result.total" [ontime]="result.ontime" [late]="result.late" [dateLabel]="dateLabel"></app-stat-row>
+
+  <section class="table-wrap">
+    <div class="table-head-meta">
+      <div>
+        Mostrando <strong>{{ loading ? 0 : result.items.length }}</strong> de
+        <strong>{{ loading ? 0 : (result.total | number : "1.0-0") }}</strong> entradas
+      </div>
+      <div class="meta-right">
+        <app-icon name="filter"></app-icon>
+        <span>{{ activeFilterCount === 0 ? "Sin filtros aplicados" : "Resultados filtrados" }}</span>
+      </div>
+    </div>
+
+    <app-attendance-table
+      *ngIf="loading || result.items.length > 0"
+      [entries]="result.items"
+      [loading]="loading"
+      [sortKey]="filters.sortKey"
+      [sortDir]="filters.sortDir"
+      (sortChange)="setSort($event)"
+      (viewStudent)="openStudent($event)"
+    ></app-attendance-table>
+
+    <app-empty-state
+      *ngIf="noData"
+      icon="inbox"
+      title="Sin registros de asistencia"
+      description="No hay entradas registradas para el dia seleccionado."
+    >
+      <button type="button" class="btn btn-ghost" (click)="goToday()">Volver a hoy</button>
+    </app-empty-state>
+
+    <app-empty-state
+      *ngIf="noResults"
+      icon="filter"
+      title="Sin resultados con estos filtros"
+      description="Ajusta los filtros para ampliar la busqueda."
+    >
+      <button type="button" class="btn btn-ghost" (click)="clearFilters()">Quitar filtros</button>
+    </app-empty-state>
+
+    <app-pagination
+      *ngIf="!loading && result.items.length > 0"
+      [page]="filters.page"
+      [pageSize]="filters.pageSize"
+      [total]="result.total"
+      [sizes]="[25, 50, 100]"
+      label="entradas"
+      (pageChange)="setPage($event)"
+      (pageSizeChange)="setPageSize($event)"
+    ></app-pagination>
+  </section>
+
+  <app-export-modal
+    [open]="exportOpen"
+    [filters]="filters"
+    [activeFilters]="activeFilterCount"
+    (closed)="exportOpen = false"
+  ></app-export-modal>
+</div>

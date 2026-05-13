@@ -1,0 +1,38 @@
+<table class="data">
+  <thead>
+    <tr>
+      <th class="time-head sortable" [class.sorted]="sortKey === 'time'" (click)="toggleSort('time')">
+        Hora
+        <app-icon *ngIf="sortKey === 'time'" name="chevron-down" [class.asc]="sortDir === 'asc'"></app-icon>
+      </th>
+      <th class="avatar-col"></th>
+      <th class="sortable" [class.sorted]="sortKey === 'name'" (click)="toggleSort('name')">
+        Estudiante
+        <app-icon *ngIf="sortKey === 'name'" name="chevron-down" [class.asc]="sortDir === 'asc'"></app-icon>
+      </th>
+      <th>Grado / Grupo</th>
+      <th>Estado</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let row of skeletonRows" [hidden]="!loading">
+      <td><app-skeleton-row [cells]="1"></app-skeleton-row></td>
+      <td><app-skeleton-row [cells]="1" [avatar]="true"></app-skeleton-row></td>
+      <td><app-skeleton-row [cells]="1"></app-skeleton-row></td>
+      <td><app-skeleton-row [cells]="1"></app-skeleton-row></td>
+      <td><app-skeleton-row [cells]="1"></app-skeleton-row></td>
+    </tr>
+    <tr *ngFor="let entry of entries" (click)="viewStudent.emit(entry.studentId)">
+      <td class="time-cell">{{ entry.arrived | date : "h:mm a" : undefined : "es-CO" | lowercase }}</td>
+      <td><div class="mini-avatar">{{ entry.studentSnapshot.initials }}</div></td>
+      <td class="name-cell">{{ entry.studentSnapshot.fullName }}</td>
+      <td><span class="course-chip-sm">{{ entry.studentSnapshot.grade }}° · G{{ entry.studentSnapshot.group }}</span></td>
+      <td>
+        <span class="status-badge" [class.ontime]="entry.timing === 'ontime'" [class.late]="entry.timing === 'late'">
+          <span class="dot"></span>
+          {{ entry.timing === "ontime" ? "A tiempo" : "Tarde" }}
+        </span>
+      </td>
+    </tr>
+  </tbody>
+</table>

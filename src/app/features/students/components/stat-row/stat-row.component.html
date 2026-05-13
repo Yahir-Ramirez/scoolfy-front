@@ -1,0 +1,5 @@
+<div class="stat-row">
+  <app-stat-card label="Total entradas" [value]="total | number : '1.0-0'" [sub]="dateLabel"></app-stat-card>
+  <app-stat-card label="A tiempo" [value]="ontime | number : '1.0-0'" [pct]="pct(ontime)" tone="success"></app-stat-card>
+  <app-stat-card label="Tarde" [value]="late | number : '1.0-0'" [pct]="pct(late)" tone="warn"></app-stat-card>
+</div>
