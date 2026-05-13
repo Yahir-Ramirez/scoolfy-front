@@ -1,0 +1,13 @@
+<div class="date-picker">
+  <button type="button" class="nav-btn" aria-label="Dia anterior" (click)="move(-1)">
+    <app-icon name="chevron-left"></app-icon>
+  </button>
+  <label class="date-main">
+    <app-icon class="cal" name="calendar"></app-icon>
+    <span>{{ formatted }}</span>
+    <input type="date" [ngModel]="isoValue" (ngModelChange)="setNative($event)" [attr.max]="isoMax" />
+  </label>
+  <button type="button" class="nav-btn" aria-label="Dia siguiente" [disabled]="isMax" (click)="move(1)">
+    <app-icon name="chevron-right"></app-icon>
+  </button>
+</div>

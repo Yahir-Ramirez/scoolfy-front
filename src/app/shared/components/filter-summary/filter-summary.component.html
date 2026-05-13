@@ -1,0 +1,6 @@
+<span *ngIf="count > 0" class="pill">
+  {{ count }} {{ count === 1 ? "filtro activo" : "filtros activos" }}
+  <button type="button" aria-label="Limpiar filtros" (click)="clear.emit()">
+    <app-icon name="x"></app-icon>
+  </button>
+</span>

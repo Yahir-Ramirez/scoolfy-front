@@ -1,0 +1,17 @@
+import { CommonModule } from '@angular/common';
+import { Component, Input } from '@angular/core';
+
+@Component({
+  selector: 'app-stat-card',
+  standalone: true,
+  imports: [CommonModule],
+  templateUrl: './stat-card.component.html',
+  styleUrls: ['./stat-card.component.css'],
+})
+export class StatCardComponent {
+  @Input() label = '';
+  @Input() value: string | number = '';
+  @Input() sub = '';
+  @Input() pct: string | number | null = null;
+  @Input() tone: 'default' | 'success' | 'warn' = 'default';
+}

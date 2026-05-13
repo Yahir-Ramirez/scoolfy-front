@@ -1,0 +1,8 @@
+<article class="stat-cell" [class.ontime]="tone === 'success'" [class.late]="tone === 'warn'">
+  <div class="label">{{ label }}</div>
+  <div class="value-row">
+    <span class="value">{{ value }}</span>
+    <span *ngIf="pct !== null" class="pct">{{ pct }}</span>
+  </div>
+  <div *ngIf="sub" class="sub">{{ sub }}</div>
+</article>
