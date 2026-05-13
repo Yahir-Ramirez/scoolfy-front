@@ -6,11 +6,13 @@
 
   <nav class="nav" aria-label="Navegación principal">
     <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Inicio</a>
-    <a aria-disabled="true" tabindex="-1">Acceso</a>
+    <a routerLink="/access" routerLinkActive="active">Acceso</a>
     <a aria-disabled="true" tabindex="-1">Estudiantes</a>
   </nav>
 
   <div class="spacer"></div>
+
+  <app-clock class="header-clock"></app-clock>
 
   <div class="user-chip" aria-label="Usuario actual">
     <span class="avatar">IB</span>
