@@ -20,7 +20,12 @@ export class StudentsListComponent implements OnInit {
   ];
 
   students: RegistryStudentRequest[] = [];
-  filteredStudents: RegistryStudentRequest[] = [];
+  loadError: string | null = null;
+  page = 0;
+  size = 10;
+  totalElements = 0;
+  totalPages = 0;
+  loading = false;
 
   search = new FormControl('');
 
@@ -30,34 +35,44 @@ export class StudentsListComponent implements OnInit {
     this.loadStudents();
 
     this.search.valueChanges.pipe(debounceTime(300)).subscribe((value) => {
-      this.applyFilter(value ?? '');
+      this.page = 0;
+      this.loadStudents(0, value ?? '');
     });
   }
 
-  loadStudents() {
-    this.registryApi.getAll().subscribe({
-      next: (data) => {
-        this.students = data;
-        this.filteredStudents = data;
+  loadStudents(page = this.page, search = this.search.value ?? ''): void {
+    this.loading = true;
+
+    this.registryApi.getAll(page, this.size, search).subscribe({
+      next: (response) => {
+        this.students = response.content;
+        this.page = response.page;
+        this.totalElements = response.totalElements;
+        this.totalPages = response.totalPages;
+        this.loading = false;
+        this.loadError = null;
       },
-      error: () => {
-        console.error('Error loading students');
+      error: (err) => {
+        this.loading = false;
+        this.loadError = err?.message ?? 'No se pudieron cargar los estudiantes.';
+        console.error('Error loading students', err);
       },
     });
   }
 
-  applyFilter(value: string) {
-    const filter = value.toLowerCase();
+  goToPage(p: number): void {
+    if (p < 0 || p >= this.totalPages || p === this.page || this.loading) {
+      return;
+    }
 
-    this.filteredStudents = this.students.filter(
-      (s) =>
-        `${s.firstName} ${s.secondName} ${s.firstLastName} ${s.secondLastName}`
-          .toLowerCase()
-          .includes(filter) ||
-        s.idStudent.toLowerCase().includes(filter) ||
-        (s.email ?? '').toLowerCase().includes(filter) ||
-        `${s.grade}`.includes(filter) ||
-        `${s.group}`.includes(filter)
-    );
+    this.loadStudents(p);
+  }
+
+  nextPage(): void {
+    this.goToPage(this.page + 1);
+  }
+
+  prevPage(): void {
+    this.goToPage(this.page - 1);
   }
 }

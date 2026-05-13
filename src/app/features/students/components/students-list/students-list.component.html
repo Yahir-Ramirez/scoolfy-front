@@ -18,9 +18,15 @@
     </button>
   </mat-form-field>
 
+  <div class="load-error" *ngIf="loadError">
+    {{ loadError }}
+  </div>
+
+  <mat-progress-bar *ngIf="loading" mode="indeterminate"></mat-progress-bar>
+
   <table
     mat-table
-    [dataSource]="filteredStudents"
+    [dataSource]="students"
     class="mat-elevation-z1 student-table"
   >
     <ng-container matColumnDef="firstName">
@@ -58,4 +64,20 @@
     <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
     <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
   </table>
+
+  <div class="pagination" *ngIf="totalPages > 0">
+    <button mat-stroked-button (click)="prevPage()" [disabled]="page === 0 || loading">
+      Anterior
+    </button>
+    <span>
+      Pagina {{ page + 1 }} de {{ totalPages }} ({{ totalElements }} estudiantes)
+    </span>
+    <button
+      mat-stroked-button
+      (click)="nextPage()"
+      [disabled]="page >= totalPages - 1 || loading"
+    >
+      Siguiente
+    </button>
+  </div>
 </div>

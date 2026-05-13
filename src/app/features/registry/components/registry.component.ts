@@ -127,10 +127,10 @@ export class RegistryComponent implements OnInit, OnDestroy {
         ],
       }),
       grade: this.fb.nonNullable.control('', {
-        validators: [Validators.required],
+        validators: [Validators.required, Validators.pattern(/^(6|7|8|9|10|11)$/)],
       }),
       group: this.fb.nonNullable.control('', {
-        validators: [Validators.required],
+        validators: [Validators.required, Validators.pattern(/^[1-4]$/)],
       }),
       email: this.fb.nonNullable.control('', {
         validators: [
@@ -363,8 +363,13 @@ export class RegistryComponent implements OnInit, OnDestroy {
         this.toast.success('Estudiante registrado correctamente.');
       },
       error: (err) => {
-        if (err?.status === 409 || err?.error?.code === 'duplicate') {
+        if (err?.status === 409) {
           this.triggerError('logic');
+          return;
+        }
+
+        if (err?.status === 400) {
+          this.toast.error(err.message);
           return;
         }
 
