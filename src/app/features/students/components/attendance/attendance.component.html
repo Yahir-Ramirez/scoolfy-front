@@ -81,8 +81,8 @@
 
   <app-export-modal
     [open]="exportOpen"
-    [filters]="filters"
     [activeFilters]="activeFilterCount"
-    (closed)="exportOpen = false"
+    (close)="exportOpen = false"
+    (submit)="exportAttendance($event)"
   ></app-export-modal>
 </div>

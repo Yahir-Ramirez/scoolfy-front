@@ -2,7 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { FilterChipOption } from 'src/app/shared/components/filter-chip-group/filter-chip-group.component';
-import { AttendanceFilters } from '../../models/filters.model';
+import { ToastService } from 'src/app/services/toast.service';
+import { AttendanceFilters, ExportRequest } from '../../models/filters.model';
 import { PaginatedAttendance } from '../../models/paginated.model';
 import { StudentDrawerService } from '../../services/student-drawer.service';
 import { StudentsMockService } from '../../services/students-mock.service';
@@ -46,7 +47,8 @@ export class AttendanceComponent implements OnInit {
     private studentsService: StudentsMockService,
     private drawer: StudentDrawerService,
     private route: ActivatedRoute,
-    private router: Router
+    private router: Router,
+    private toast: ToastService
   ) {}
 
   ngOnInit(): void {
@@ -121,6 +123,13 @@ export class AttendanceComponent implements OnInit {
   removeStudentParam(): void {
     this.highlightedStudentId = null;
     this.router.navigate([], { relativeTo: this.route, queryParams: { studentId: null }, queryParamsHandling: 'merge' });
+  }
+
+  exportAttendance(req: ExportRequest): void {
+    this.studentsService.exportAttendance({ ...req, filters: this.filters }).subscribe((response) => {
+      this.toast.info(response.message);
+      this.exportOpen = false;
+    });
   }
 
   private load(): void {
