@@ -79,6 +79,11 @@
   flex: 1 1 auto;
 }
 
+.header-clock {
+  flex: 0 0 auto;
+  margin-right: -20px;
+}
+
 .user-chip {
   display: flex;
   align-items: center;
@@ -136,5 +141,9 @@
 
   .role {
     display: none;
+  }
+
+  .header-clock {
+    margin-right: -8px;
   }
 }
