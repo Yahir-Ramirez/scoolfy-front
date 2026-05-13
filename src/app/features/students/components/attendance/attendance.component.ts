@@ -2,11 +2,12 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { FilterChipOption } from 'src/app/shared/components/filter-chip-group/filter-chip-group.component';
-import { TODAY } from '../../data/students-mock.data';
 import { AttendanceFilters } from '../../models/filters.model';
 import { PaginatedAttendance } from '../../models/paginated.model';
 import { StudentDrawerService } from '../../services/student-drawer.service';
 import { StudentsMockService } from '../../services/students-mock.service';
+
+const TODAY = new Date(2026, 4, 13);
 
 @Component({
   selector: 'app-attendance',
