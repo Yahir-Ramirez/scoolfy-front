@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { Observable, of, switchMap } from 'rxjs';
 import { AttendanceHistoryEntry } from '../../models/attendance-history-entry.model';
 import { StudentDrawerService, StudentDrawerState } from '../../services/student-drawer.service';
-import { StudentsMockService } from '../../services/students-mock.service';
+import { StudentsApiService } from '../../services/students-api.service';
 
 @Component({
   selector: 'app-student-drawer',
@@ -16,7 +16,7 @@ export class StudentDrawerComponent {
 
   constructor(
     private drawer: StudentDrawerService,
-    private studentsService: StudentsMockService,
+    private studentsService: StudentsApiService,
     private router: Router
   ) {
     this.state$ = this.drawer.state;

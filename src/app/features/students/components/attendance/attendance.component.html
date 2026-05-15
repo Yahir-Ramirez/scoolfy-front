@@ -19,12 +19,6 @@
     </div>
   </div>
 
-  <div *ngIf="highlightedStudentId" class="banner info">
-    <app-icon name="info"></app-icon>
-    <span>Historial solicitado para estudiante {{ highlightedStudentId }}. El filtro dedicado queda pendiente para una siguiente iteracion.</span>
-    <button type="button" class="inline-clear" (click)="removeStudentParam()">Quitar</button>
-  </div>
-
   <app-stat-row [total]="result.total" [ontime]="result.ontime" [late]="result.late" [dateLabel]="dateLabel"></app-stat-row>
 
   <section class="table-wrap">

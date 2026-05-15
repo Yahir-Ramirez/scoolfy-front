@@ -1,4 +1,6 @@
-import { NgModule } from '@angular/core';
+import { registerLocaleData } from '@angular/common';
+import localeEsCO from '@angular/common/locales/es-CO';
+import { LOCALE_ID, NgModule } from '@angular/core';
 
 import { AppComponent } from './app.component';
 import { AppRoutingModule } from './app-routing.module';
@@ -8,6 +10,8 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { HttpErrorInterceptor } from './core/interceptors/http-error.interceptor';
+
+registerLocaleData(localeEsCO, 'es-CO');
 
 @NgModule({
   declarations: [AppComponent],
@@ -20,6 +24,7 @@ import { HttpErrorInterceptor } from './core/interceptors/http-error.interceptor
     MatSnackBarModule,
   ],
   providers: [
+    { provide: LOCALE_ID, useValue: 'es-CO' },
     { provide: HTTP_INTERCEPTORS, useClass: HttpErrorInterceptor, multi: true },
   ],
   bootstrap: [AppComponent],

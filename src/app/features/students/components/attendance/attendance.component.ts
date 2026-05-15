@@ -1,11 +1,11 @@
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { FilterChipOption } from 'src/app/shared/components/filter-chip-group/filter-chip-group.component';
 import { ToastService } from 'src/app/services/toast.service';
 import { AttendanceFilters, ExportRequest } from '../../models/filters.model';
 import { PaginatedAttendance } from '../../models/paginated.model';
 import { StudentDrawerService } from '../../services/student-drawer.service';
+import { StudentsApiService } from '../../services/students-api.service';
 import { StudentsMockService } from '../../services/students-mock.service';
 
 const TODAY = new Date(2026, 4, 13);
@@ -41,18 +41,15 @@ export class AttendanceComponent implements OnInit {
   result: PaginatedAttendance = { items: [], total: 0, page: 0, pageSize: 50, ontime: 0, late: 0 };
   loading = false;
   exportOpen = false;
-  highlightedStudentId: string | null = null;
 
   constructor(
-    private studentsService: StudentsMockService,
+    private studentsApiService: StudentsApiService,
+    private studentsMockService: StudentsMockService,
     private drawer: StudentDrawerService,
-    private route: ActivatedRoute,
-    private router: Router,
     private toast: ToastService
   ) {}
 
   ngOnInit(): void {
-    this.highlightedStudentId = this.route.snapshot.queryParamMap.get('studentId');
     this.load();
   }
 
@@ -117,16 +114,12 @@ export class AttendanceComponent implements OnInit {
   }
 
   openStudent(studentId: string): void {
-    this.studentsService.getStudent(studentId).subscribe((student) => this.drawer.open(student, 'data'));
-  }
-
-  removeStudentParam(): void {
-    this.highlightedStudentId = null;
-    this.router.navigate([], { relativeTo: this.route, queryParams: { studentId: null }, queryParamsHandling: 'merge' });
+    this.studentsApiService.getStudent(studentId).subscribe((student) => this.drawer.open(student, 'data'));
   }
 
   exportAttendance(req: ExportRequest): void {
-    this.studentsService.exportAttendance({ ...req, filters: this.filters }).subscribe((response) => {
+    // TODO(backend): endpoint de export pendiente.
+    this.studentsMockService.exportAttendance({ ...req, filters: this.filters }).subscribe((response) => {
       this.toast.info(response.message);
       this.exportOpen = false;
     });
@@ -134,7 +127,7 @@ export class AttendanceComponent implements OnInit {
 
   private load(): void {
     this.loading = true;
-    this.studentsService
+    this.studentsApiService
       .listAttendance(this.filters)
       .pipe(finalize(() => (this.loading = false)))
       .subscribe((result) => (this.result = result));

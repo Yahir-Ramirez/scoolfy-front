@@ -4,7 +4,7 @@ import { FilterChipOption } from 'src/app/shared/components/filter-chip-group/fi
 import { Paginated } from '../../models/paginated.model';
 import { Student } from '../../models/student.model';
 import { StudentDrawerService } from '../../services/student-drawer.service';
-import { StudentsMockService } from '../../services/students-mock.service';
+import { StudentsApiService } from '../../services/students-api.service';
 import { DirectoryFilters } from '../../models/filters.model';
 
 @Component({
@@ -37,7 +37,7 @@ export class DirectoryComponent implements OnInit {
   result: Paginated<Student> = { items: [], total: 0, page: 0, pageSize: 25 };
   loading = false;
 
-  constructor(private studentsService: StudentsMockService, private drawer: StudentDrawerService) {}
+  constructor(private studentsService: StudentsApiService, private drawer: StudentDrawerService) {}
 
   ngOnInit(): void {
     this.load();

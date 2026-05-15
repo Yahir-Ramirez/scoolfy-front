@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Observable } from 'rxjs';
-import { StudentsMockService } from '../../services/students-mock.service';
+import { StudentsApiService } from '../../services/students-api.service';
 
 @Component({
   selector: 'app-students-shell',
@@ -10,9 +10,9 @@ import { StudentsMockService } from '../../services/students-mock.service';
 export class StudentsShellComponent implements OnInit {
   summary$!: Observable<{ totalStudents: number; todayAttendanceCount: number }>;
 
-  constructor(private studentsService: StudentsMockService) {}
+  constructor(private studentsApiService: StudentsApiService) {}
 
   ngOnInit(): void {
-    this.summary$ = this.studentsService.getSummary();
+    this.summary$ = this.studentsApiService.getSummary();
   }
 }
