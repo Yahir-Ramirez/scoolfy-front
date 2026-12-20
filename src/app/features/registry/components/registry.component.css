@@ -673,3 +673,104 @@
     position: static;
   }
 }
+
+/* ── Autorización biométrica (Ley 1581) ────────────────────────────── */
+.step[data-state="skipped"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.step[data-state="skipped"] .num {
+  border-style: dashed;
+}
+
+.consent-notice {
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.consent-notice p {
+  margin: 0;
+}
+.consent-notice strong {
+  color: var(--text);
+}
+.policy-link {
+  display: inline-block;
+  margin-top: 8px;
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 13.5px;
+}
+
+.decision-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.decision {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color .12s, background .12s;
+}
+.decision:hover {
+  border-color: var(--border-strong);
+}
+.decision.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.decision input {
+  margin-top: 3px;
+  accent-color: var(--accent);
+}
+.decision strong {
+  display: block;
+  color: var(--text);
+  font-size: 15px;
+}
+.decision small {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.check {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-top: 14px;
+  font-size: 14px;
+  color: var(--text);
+  cursor: pointer;
+}
+.check input {
+  margin-top: 3px;
+  accent-color: var(--accent);
+}
+.section-title .req,
+.check .req {
+  color: var(--danger);
+}
+.section .err {
+  display: block;
+  margin-top: 6px;
+  color: var(--danger);
+  font-size: 12.5px;
+}
+
+@media (max-width: 720px) {
+  .decision-grid {
+    grid-template-columns: 1fr;
+  }
+}
