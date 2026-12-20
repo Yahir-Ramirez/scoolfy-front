@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { finalize } from 'rxjs';
@@ -10,6 +10,8 @@ import { AuthService } from 'src/app/core/auth/auth.service';
   styleUrls: ['./login.component.css'],
 })
 export class LoginComponent {
+  private readonly fb = inject(FormBuilder);
+
   readonly form = this.fb.nonNullable.group({
     username: ['', [Validators.required, Validators.maxLength(50)]],
     password: ['', [Validators.required, Validators.maxLength(128)]],
@@ -21,7 +23,6 @@ export class LoginComponent {
   showPassword = false;
 
   constructor(
-    private fb: FormBuilder,
     private auth: AuthService,
     private router: Router,
     private route: ActivatedRoute
