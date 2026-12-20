@@ -32,6 +32,13 @@
           <span class="dot"></span>
           {{ entry.timing === "ontime" ? "A tiempo" : "Tarde" }}
         </span>
+        <span
+          *ngIf="entry.method === 'MANUAL'"
+          class="manual-badge"
+          [attr.title]="'Registro manual' + (entry.recordedBy ? ' por ' + entry.recordedBy : '')"
+        >
+          Manual
+        </span>
       </td>
     </tr>
   </tbody>
