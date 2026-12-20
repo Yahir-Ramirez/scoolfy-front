@@ -1,13 +1,13 @@
-<header class="header">
-  <a class="brand" routerLink="/" aria-label="Ir al inicio">
+<header class="header" *ngIf="view$ | async as view">
+  <a class="brand" [routerLink]="view.home" aria-label="Ir al inicio">
     <span class="brand-mark">S</span>
     <span>Scoolfy</span>
   </a>
 
   <nav class="nav" aria-label="Navegación principal">
-    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Inicio</a>
+    <a *ngIf="view.isAdmin" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Inicio</a>
     <a routerLink="/access" routerLinkActive="active">Acceso</a>
-    <a routerLink="/students" routerLinkActive="active">Estudiantes</a>
+    <a *ngIf="view.isAdmin" routerLink="/students" routerLinkActive="active">Estudiantes</a>
   </nav>
 
   <div class="spacer"></div>
@@ -15,10 +15,14 @@
   <app-clock class="header-clock"></app-clock>
 
   <div class="user-chip" aria-label="Usuario actual">
-    <span class="avatar">IB</span>
+    <span class="avatar">{{ view.initials }}</span>
     <span class="user-text">
-      <span class="name">Ignacio Bolardo</span>
-      <span class="role">Portero <span class="sep">·</span> Sede Norte</span>
+      <span class="name">{{ view.name }}</span>
+      <span class="role">{{ view.roleLabel }}</span>
     </span>
   </div>
+
+  <button class="logout" type="button" (click)="logout()" aria-label="Cerrar sesión" title="Cerrar sesión">
+    <app-icon name="logout"></app-icon>
+  </button>
 </header>
