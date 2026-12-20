@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { map } from 'rxjs';
 import { ROLE_LABELS } from 'src/app/core/auth/auth.models';
 import { AuthService } from 'src/app/core/auth/auth.service';
@@ -9,6 +9,8 @@ import { AuthService } from 'src/app/core/auth/auth.service';
   styleUrls: ['./navbar.component.css'],
 })
 export class NavbarComponent {
+  private readonly auth = inject(AuthService);
+
   readonly view$ = this.auth.session$.pipe(
     map((session) =>
       session
@@ -22,8 +24,6 @@ export class NavbarComponent {
         : null
     )
   );
-
-  constructor(private auth: AuthService) {}
 
   logout(): void {
     this.auth.logout();

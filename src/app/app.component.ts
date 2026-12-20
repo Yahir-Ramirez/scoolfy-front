@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { AuthService } from './core/auth/auth.service';
 
 @Component({
@@ -6,7 +6,5 @@ import { AuthService } from './core/auth/auth.service';
   templateUrl: './app.component.html',
 })
 export class AppComponent {
-  readonly session$ = this.auth.session$;
-
-  constructor(private auth: AuthService) {}
+  readonly session$ = inject(AuthService).session$;
 }

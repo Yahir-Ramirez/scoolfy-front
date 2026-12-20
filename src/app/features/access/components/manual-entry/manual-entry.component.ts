@@ -1,10 +1,9 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, inject } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import {
   Subject,
   catchError,
   debounceTime,
-  distinctUntilChanged,
   finalize,
   map,
   of,
@@ -37,6 +36,9 @@ export class ManualEntryComponent implements OnInit, OnDestroy {
   @Output() registered = new EventEmitter<AccessCheckInResponse>();
   @Output() closed = new EventEmitter<void>();
 
+  private readonly fb = inject(FormBuilder);
+  private readonly api = inject(AccessApiService);
+
   readonly reasons = MANUAL_REASONS;
   readonly minQuery = MIN_QUERY;
 
@@ -58,14 +60,11 @@ export class ManualEntryComponent implements OnInit, OnDestroy {
   private readonly query$ = new Subject<string>();
   private readonly destroy$ = new Subject<void>();
 
-  constructor(private fb: FormBuilder, private api: AccessApiService) {}
-
   ngOnInit(): void {
     this.query$
       .pipe(
         map((q) => q.trim()),
         debounceTime(300),
-        distinctUntilChanged(),
         tap(() => (this.searchError = false)),
         switchMap((q) => {
           if (q.length < MIN_QUERY) {
