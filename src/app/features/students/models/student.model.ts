@@ -17,4 +17,14 @@ export interface Student {
 export interface StudentDetail extends Student {
   fingers: string[];
   regDate: Date;
+  consent: BiometricConsentSummary;
+}
+
+export type ConsentStatus = 'GRANTED' | 'DENIED' | 'REVOKED' | 'NONE';
+
+export interface BiometricConsentSummary {
+  status: ConsentStatus;
+  guardianName: string | null;
+  decidedAt: Date | null;
+  revokedAt: Date | null;
 }

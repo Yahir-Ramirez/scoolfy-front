@@ -60,7 +60,22 @@
           </div>
         </div>
 
+        <div class="section-label">Autorización biométrica</div>
+        <div class="consent-row" [attr.data-status]="student.consent.status">
+          <span class="consent-status">
+            {{ student.consent.status === 'GRANTED' ? 'Autorizada'
+              : student.consent.status === 'DENIED' ? 'No autorizada'
+              : student.consent.status === 'REVOKED' ? 'Revocada'
+              : 'Sin registro' }}
+          </span>
+          <span class="consent-meta" *ngIf="student.consent.guardianName">
+            {{ student.consent.guardianName }}
+            <ng-container *ngIf="student.consent.decidedAt">· {{ student.consent.decidedAt | date : "dd/MM/yyyy" }}</ng-container>
+          </span>
+        </div>
+
         <div class="section-label">Biometria</div>
+        <p class="no-fingers" *ngIf="student.fingers.length === 0">Sin huellas registradas. Su ingreso es manual.</p>
         <div class="fingers-list">
           <span *ngFor="let finger of student.fingers" class="finger-badge">
             <app-icon name="fingerprint"></app-icon>

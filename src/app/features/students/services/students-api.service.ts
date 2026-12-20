@@ -26,6 +26,12 @@ interface StudentSummaryDto {
 interface StudentDetailDto extends StudentSummaryDto {
   fingers: string[];
   registryDate: string;
+  consent?: {
+    status: 'GRANTED' | 'DENIED' | 'REVOKED' | 'NONE';
+    guardianName: string | null;
+    decidedAt: string | null;
+    revokedAt: string | null;
+  } | null;
 }
 
 interface AttendanceEntryDto {
@@ -39,6 +45,9 @@ interface AttendanceEntryDto {
   };
   arrived: string;
   timing: 'ontime' | 'late';
+  method?: 'BIOMETRIC' | 'MANUAL';
+  manualReason?: string | null;
+  recordedBy?: string | null;
 }
 
 interface AttendanceHistoryEntryDto {
@@ -182,6 +191,12 @@ export class StudentsApiService {
       ...this.toStudent(dto),
       fingers: dto.fingers,
       regDate: new Date(dto.registryDate),
+      consent: {
+        status: dto.consent?.status ?? 'NONE',
+        guardianName: dto.consent?.guardianName ?? null,
+        decidedAt: dto.consent?.decidedAt ? new Date(dto.consent.decidedAt) : null,
+        revokedAt: dto.consent?.revokedAt ? new Date(dto.consent.revokedAt) : null,
+      },
     };
   }
 
@@ -216,6 +231,9 @@ export class StudentsApiService {
       },
       arrived: new Date(dto.arrived),
       timing: dto.timing,
+      method: dto.method ?? 'BIOMETRIC',
+      manualReason: dto.manualReason ?? null,
+      recordedBy: dto.recordedBy ?? null,
     };
   }
 
