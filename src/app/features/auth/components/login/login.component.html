@@ -1,0 +1,48 @@
+<main class="login-page">
+  <section class="login-card" aria-labelledby="login-title">
+    <div class="brand">
+      <span class="brand-mark">S</span>
+      <span>Scoolfy</span>
+    </div>
+
+    <h1 id="login-title">Iniciar sesión</h1>
+    <p class="sub">Ingresa con tu usuario de administración o portería.</p>
+
+    <div class="banner danger" *ngIf="errorMessage" role="alert">
+      <app-icon name="alert"></app-icon>
+      <span>{{ errorMessage }}</span>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <label class="field" [attr.data-error]="fieldInvalid('username')">
+        <span>Usuario</span>
+        <input formControlName="username" autocomplete="username" autofocus placeholder="Ej. porteria" />
+        <small class="err" *ngIf="fieldInvalid('username')">Ingresa tu usuario.</small>
+      </label>
+
+      <label class="field" [attr.data-error]="fieldInvalid('password')">
+        <span>Contraseña</span>
+        <span class="input-wrap">
+          <input
+            formControlName="password"
+            [type]="showPassword ? 'text' : 'password'"
+            autocomplete="current-password"
+          />
+          <button
+            type="button"
+            class="toggle-pass"
+            (click)="showPassword = !showPassword"
+            [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+          >
+            {{ showPassword ? 'Ocultar' : 'Mostrar' }}
+          </button>
+        </span>
+        <small class="err" *ngIf="fieldInvalid('password')">Ingresa tu contraseña.</small>
+      </label>
+
+      <button class="btn btn-primary submit" type="submit" [disabled]="loading">
+        {{ loading ? 'Ingresando...' : 'Ingresar' }}
+      </button>
+    </form>
+  </section>
+</main>

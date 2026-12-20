@@ -20,7 +20,7 @@ export class HttpErrorInterceptor implements HttpInterceptor {
           ? {
               status: backendError.status,
               message: backendError.message,
-              code: backendError.error,
+              code: backendError.code ?? backendError.error,
               raw: error,
             }
           : {
