@@ -153,6 +153,33 @@
           </div>
         </ng-container>
 
+        <ng-container *ngIf="!isBlocked && central === 'already' && result">
+          <div class="stage-success stage-already" role="status">
+            <div class="success-avatar already-avatar">
+              {{ initialsOf(result.name) }}
+              <div class="check-dot already-dot"><app-icon name="clock"></app-icon></div>
+            </div>
+            <h2 class="name">{{ result.name }}</h2>
+            <div class="meta">
+              <span class="course-chip">{{ result.grade }}° · Grupo {{ result.group }}</span>
+            </div>
+            <div class="already-badge">
+              <app-icon name="info"></app-icon>
+              Ya registró su ingreso hoy a las {{ result.time }}
+            </div>
+            <p class="stage-sub">No se creó un nuevo registro.</p>
+            <div *ngIf="activeMode" class="auto-hint">
+              <span class="timer-dot"></span>
+              Volviendo al lector...
+            </div>
+            <div *ngIf="!activeMode" class="stage-actions">
+              <button class="btn btn-primary" (click)="retry()">
+                <app-icon name="fingerprint"></app-icon> Siguiente estudiante
+              </button>
+            </div>
+          </div>
+        </ng-container>
+
         <ng-container *ngIf="!isBlocked && central === 'unrecognized'">
           <div class="stage-error">
             <div class="fp-visual">
@@ -162,10 +189,13 @@
               </div>
             </div>
             <h2 class="stage-headline">Huella no reconocida</h2>
-            <p class="stage-sub">Pide al estudiante volver a colocar el dedo. Si persiste, repórtalo al administrador.</p>
+            <p class="stage-sub">Pide al estudiante volver a colocar el dedo. Si persiste, usa el registro manual.</p>
             <div class="stage-actions">
               <button class="btn btn-primary" (click)="retry()">
                 <app-icon name="refresh"></app-icon> Reintentar
+              </button>
+              <button class="btn btn-ghost" (click)="openManualEntry()">
+                <app-icon name="edit"></app-icon> Registro manual
               </button>
             </div>
           </div>
@@ -202,10 +232,22 @@
           <span class="timing" [class.ontime]="lastEntry.timing === 'ontime'" [class.late]="lastEntry.timing === 'late'" [class.early]="lastEntry.timing === 'early'">
             {{ lastEntry.timing === 'ontime' ? 'A TIEMPO' : lastEntry.timing === 'early' ? 'TEMPRANO' : 'TARDE' }}
           </span>
+          <ng-container *ngIf="lastEntry.already">
+            <span class="sep">·</span>
+            <span class="tag already">YA REGISTRADO</span>
+          </ng-container>
+          <ng-container *ngIf="lastEntry.manual">
+            <span class="sep">·</span>
+            <span class="tag manual">MANUAL</span>
+          </ng-container>
         </div>
         <div *ngIf="!lastEntry" class="last-entry">
           <span class="label">Aún no hay entradas en esta sesión.</span>
         </div>
+
+        <button class="btn btn-ghost manual-btn" type="button" (click)="openManualEntry()">
+          <app-icon name="edit"></app-icon> Registro manual
+        </button>
 
         <label class="entrada-toggle" [attr.data-on]="activeMode" (click)="toggleActiveMode(); $event.preventDefault()">
           <div class="switch"></div>
@@ -216,3 +258,10 @@
 
   </div>
 </main>
+
+<app-manual-entry
+  *ngIf="manualOpen"
+  [campusId]="campusId"
+  (registered)="onManualRegistered($event)"
+  (closed)="closeManualEntry()"
+></app-manual-entry>
