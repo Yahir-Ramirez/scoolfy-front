@@ -5,15 +5,16 @@ import {
   DeviceStatus,
   FingerPrintService,
 } from 'src/app/services/finger-print.service';
+import { AuthService } from 'src/app/core/auth/auth.service';
 import {
   CentralState,
   Course,
   DeviceState,
   EntryResult,
-  Timing,
 } from '../models/entry-result';
-import { AccessCheckInResponse, AccessStatus } from '../models/response/access-check-in-response';
+import { AccessCheckInResponse } from '../models/response/access-check-in-response';
 import { AccessApiService } from '../services/access-api.service';
+import { initialsOf, toEntryResult } from '../utils/entry-mapper';
 
 @Component({
   selector: 'app-access',
@@ -30,14 +31,21 @@ export class AccessComponent implements OnInit, OnDestroy {
   result: EntryResult | null = null;
   lastEntry: EntryResult | null = null;
   activeMode = true;
+  manualOpen = false;
 
   private destroy$ = new Subject<void>();
   private autoReturnTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(
     private fingerPrintService: FingerPrintService,
-    private accessApiService: AccessApiService
+    private accessApiService: AccessApiService,
+    private auth: AuthService
   ) {}
+
+  /** Sede del usuario, tomada del token de sesion. */
+  get campusId(): number {
+    return this.auth.campusId ?? 1;
+  }
 
   ngOnInit(): void {
     this.fingerPrintService.deviceStatus$
@@ -124,8 +132,7 @@ export class AccessComponent implements OnInit, OnDestroy {
     this.accessApiService
       .checkIn({
         fingerprintSample,
-        // TODO(campus): leer de configuración cuando el front tenga selector de sede
-        campusId: 1,
+        campusId: this.campusId,
         grade: this.course.grade?.toString(),
         group: this.course.group?.toString(),
       })
@@ -139,24 +146,30 @@ export class AccessComponent implements OnInit, OnDestroy {
   }
 
   private finishSuccess(response: AccessCheckInResponse): void {
-    const entry: EntryResult = {
-      id: response.studentId,
-      name: response.fullName,
-      grade: Number(response.grade),
-      group: Number(response.group),
-      time: this.formatTime(new Date(response.entryTime)),
-      timing: this.mapTiming(response.status),
-    };
+    const entry = toEntryResult(response);
     this.result = entry;
     this.lastEntry = entry;
-    this.central = 'success';
+    this.central = entry.already ? 'already' : 'success';
 
     if (this.activeMode) {
+      // "Ya registrado" se deja mas tiempo en pantalla para que el portero alcance a leerlo.
       this.autoReturnTimer = setTimeout(() => {
         this.recomputeCentral();
         this.result = null;
-      }, 1800);
+      }, entry.already ? 3500 : 1800);
     }
+  }
+
+  openManualEntry(): void {
+    this.manualOpen = true;
+  }
+
+  closeManualEntry(): void {
+    this.manualOpen = false;
+  }
+
+  onManualRegistered(response: AccessCheckInResponse): void {
+    this.lastEntry = toEntryResult(response);
   }
 
   private finishFailure(kind: 'unrecognized' | 'unexpected'): void {
@@ -172,12 +185,7 @@ export class AccessComponent implements OnInit, OnDestroy {
   }
 
   initialsOf(name: string): string {
-    return name
-      .split(' ')
-      .slice(0, 2)
-      .map((s) => s.charAt(0))
-      .join('')
-      .toUpperCase();
+    return initialsOf(name);
   }
 
   private mapDevice(status: DeviceStatus): DeviceState {
@@ -198,31 +206,6 @@ export class AccessComponent implements OnInit, OnDestroy {
       case 'usb': return 'Conecta el lector USB';
       case 'no-agent': return 'Agente no detectado';
       case 'error': return 'Error del lector';
-    }
-  }
-
-  private formatTime(d: Date): string {
-    if (Number.isNaN(d.getTime())) {
-      return '';
-    }
-
-    let h = d.getHours();
-    const m = d.getMinutes();
-    const ampm = h < 12 ? 'a. m.' : 'p. m.';
-    h = h % 12;
-    if (h === 0) h = 12;
-    return `${h}:${m.toString().padStart(2, '0')} ${ampm}`;
-  }
-
-  private mapTiming(status: AccessStatus): Timing {
-    switch (status) {
-      case 'LATE':
-        return 'late';
-      case 'EARLY':
-        return 'early';
-      case 'ON_TIME':
-      default:
-        return 'ontime';
     }
   }
 

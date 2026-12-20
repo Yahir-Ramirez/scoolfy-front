@@ -147,3 +147,21 @@
     margin-right: -8px;
   }
 }
+
+.logout {
+  margin-left: 8px;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-2);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background .12s, color .12s;
+}
+.logout:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
+}

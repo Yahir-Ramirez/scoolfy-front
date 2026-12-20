@@ -504,3 +504,44 @@
   border: 3px solid var(--surface);
   z-index: 4;
 }
+
+/* ── Ingreso ya registrado hoy ─────────────────────────────────────── */
+.success-avatar.already-avatar {
+  background: var(--warn-soft);
+  color: var(--text);
+  border-color: var(--warn);
+}
+.success-avatar .check-dot.already-dot {
+  background: var(--warn);
+}
+.already-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--warn-soft);
+  border: 1px solid color-mix(in oklch, var(--warn) 45%, transparent);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 16px;
+}
+.last-entry .tag {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.last-entry .tag.already {
+  background: var(--warn-soft);
+  color: var(--text);
+}
+.last-entry .tag.manual {
+  background: var(--surface-3);
+  color: var(--text-2);
+}
+.manual-btn {
+  margin-left: auto;
+  margin-right: 12px;
+}

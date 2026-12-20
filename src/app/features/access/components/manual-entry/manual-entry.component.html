@@ -1,0 +1,134 @@
+<div class="modal-backdrop" (click)="close()">
+  <section
+    class="modal manual"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="manual-title"
+    (click)="$event.stopPropagation()"
+  >
+    <header class="manual-head">
+      <div>
+        <h2 id="manual-title">Registro manual de ingreso</h2>
+        <p>Para estudiantes sin huella autorizada o cuando el lector no funciona.</p>
+      </div>
+      <button class="icon-btn" type="button" (click)="close()" aria-label="Cerrar">
+        <app-icon name="x"></app-icon>
+      </button>
+    </header>
+
+    <!-- Resultado -->
+    <ng-container *ngIf="outcome; else formTpl">
+      <div class="outcome" [class.already]="outcome.already" role="status">
+        <div class="avatar">{{ initials(outcome.name) }}</div>
+        <h3>{{ outcome.name }}</h3>
+        <p class="course">{{ outcome.grade }}° · Grupo {{ outcome.group }}</p>
+        <div class="badge" *ngIf="!outcome.already">
+          <app-icon name="check"></app-icon>
+          Ingreso registrado a las {{ outcome.time }}
+          · {{ outcome.timing === 'ontime' ? 'A tiempo' : outcome.timing === 'early' ? 'Temprano' : 'Tarde' }}
+        </div>
+        <div class="badge warn" *ngIf="outcome.already">
+          <app-icon name="info"></app-icon>
+          Ya registró su ingreso hoy ({{ outcome.time }}). No se creó un nuevo registro.
+        </div>
+      </div>
+      <footer class="manual-foot">
+        <button class="btn btn-quiet" type="button" (click)="close()">Cerrar</button>
+        <button class="btn btn-primary" type="button" (click)="registerAnother()">
+          <app-icon name="user-plus"></app-icon> Registrar otro
+        </button>
+      </footer>
+    </ng-container>
+
+    <ng-template #formTpl>
+      <div class="manual-body">
+        <!-- Paso 1: buscar -->
+        <div *ngIf="!selected" class="search-block">
+          <label class="field">
+            <span>Buscar estudiante</span>
+            <input
+              type="search"
+              [value]="query"
+              (input)="onQuery($any($event.target).value)"
+              placeholder="Nombre o número de documento"
+              autocomplete="off"
+              autofocus
+            />
+            <small class="help" *ngIf="query.trim().length < minQuery">Escribe al menos {{ minQuery }} caracteres.</small>
+          </label>
+
+          <p class="hint" *ngIf="searching">Buscando...</p>
+          <div class="banner warn" *ngIf="searchError">
+            <app-icon name="alert-tri"></app-icon>
+            <span>No se pudo buscar. Verifica la conexión.</span>
+          </div>
+          <p class="hint" *ngIf="!searching && !searchError && query.trim().length >= minQuery && results.length === 0">
+            No se encontraron estudiantes activos con ese dato.
+          </p>
+
+          <ul class="results" *ngIf="results.length > 0">
+            <li *ngFor="let student of results">
+              <button type="button" class="result" (click)="select(student)">
+                <span class="avatar sm">{{ initials(student.fullName) }}</span>
+                <span class="who">
+                  <strong>{{ student.fullName }}</strong>
+                  <small>{{ student.grade }}° · Grupo {{ student.group }} · Doc. ****{{ student.documentLast4 }}</small>
+                </span>
+                <span class="pill" [class.off]="!student.hasBiometric">
+                  {{ student.hasBiometric ? 'Con huella' : 'Sin huella' }}
+                </span>
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Paso 2: motivo y confirmar -->
+        <div *ngIf="selected" class="confirm-block">
+          <div class="selected">
+            <span class="avatar sm">{{ initials(selected.fullName) }}</span>
+            <span class="who">
+              <strong>{{ selected.fullName }}</strong>
+              <small>{{ selected.grade }}° · Grupo {{ selected.group }} · Doc. ****{{ selected.documentLast4 }}</small>
+            </span>
+            <button class="btn btn-quiet" type="button" (click)="clearSelection()">Cambiar</button>
+          </div>
+          <p class="hint">Verifica la identidad con el carné estudiantil antes de confirmar.</p>
+
+          <form [formGroup]="form" (ngSubmit)="confirm()">
+            <fieldset class="reasons">
+              <legend>Motivo <span class="req">*</span></legend>
+              <label class="reason" *ngFor="let reason of reasons">
+                <input type="radio" formControlName="reason" [value]="reason.value" />
+                <span>{{ reason.label }}</span>
+              </label>
+            </fieldset>
+            <small class="err" *ngIf="submitted && !form.controls.reason.value">Selecciona un motivo.</small>
+
+            <label class="field" [attr.data-error]="noteInvalid">
+              <span>
+                Nota
+                <span class="req" *ngIf="noteRequired">*</span>
+                <span class="opt" *ngIf="!noteRequired">Opcional</span>
+              </span>
+              <input formControlName="note" maxlength="255" placeholder="Detalle del motivo" />
+              <small class="err" *ngIf="noteInvalid">Describe el motivo.</small>
+            </label>
+
+            <div class="banner danger" *ngIf="errorMessage" role="alert">
+              <app-icon name="alert"></app-icon>
+              <span>{{ errorMessage }}</span>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <footer class="manual-foot">
+        <button class="btn btn-quiet" type="button" (click)="close()">Cancelar</button>
+        <button class="btn btn-primary" type="button" [disabled]="!selected || saving" (click)="confirm()">
+          <app-icon name="check"></app-icon>
+          {{ saving ? 'Registrando...' : 'Registrar ingreso' }}
+        </button>
+      </footer>
+    </ng-template>
+  </section>
+</div>
