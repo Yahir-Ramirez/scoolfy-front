@@ -8,7 +8,12 @@ import { StudentDrawerService } from '../../services/student-drawer.service';
 import { StudentsApiService } from '../../services/students-api.service';
 import { StudentsMockService } from '../../services/students-mock.service';
 
-const TODAY = new Date(2026, 4, 13);
+/** Inicio del dia actual en la hora local del equipo. */
+function startOfToday(): Date {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  return d;
+}
 
 @Component({
   selector: 'app-attendance',
@@ -16,7 +21,7 @@ const TODAY = new Date(2026, 4, 13);
   styleUrls: ['./attendance.component.css'],
 })
 export class AttendanceComponent implements OnInit {
-  readonly today = TODAY;
+  readonly today = startOfToday();
   readonly gradeOptions: FilterChipOption<number>[] = [6, 7, 8, 9, 10, 11].map((value) => ({
     value,
     label: `${value}°`,
@@ -28,7 +33,7 @@ export class AttendanceComponent implements OnInit {
   ];
 
   filters: AttendanceFilters = {
-    date: new Date(TODAY),
+    date: startOfToday(),
     grades: [],
     groups: [],
     timing: [],
@@ -66,7 +71,7 @@ export class AttendanceComponent implements OnInit {
   }
 
   get dateLabel(): string {
-    return this.sameDay(this.filters.date, TODAY) ? 'del dia (hoy)' : `del ${this.filters.date.toLocaleDateString('es-CO')}`;
+    return this.sameDay(this.filters.date, startOfToday()) ? 'del dia (hoy)' : `del ${this.filters.date.toLocaleDateString('es-CO')}`;
   }
 
   setDate(date: Date): void {
@@ -110,7 +115,7 @@ export class AttendanceComponent implements OnInit {
   }
 
   goToday(): void {
-    this.setDate(new Date(TODAY));
+    this.setDate(startOfToday());
   }
 
   openStudent(studentId: string): void {
